@@ -4,27 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Pradipta Khan - Data Scientist and Web Architect specializing in AI solutions, machine learning, and interactive web experiences.">
-    <meta name="keywords" content="Data Scientist, AI, Web Architect, Portfolio, Pradipta Khan, Machine Learning, UI/UX">
+    <meta name="description" content="Pradipta Khan - Data Analyst and Data Engineer building SQL warehouses, ETL pipelines, and fast AI tools.">
+    <meta name="keywords" content="Data Analyst, Data Engineer, Portfolio, Pradipta Khan, SQL, Python, Machine Learning">
     <meta name="author" content="Pradipta Khan">
-    <meta property="og:title" content="Pradipta Khan | Data Scientist & Developer">
-    <meta property="og:description" content="Explore my portfolio covering AI models, data engineering, and high-end interactive UI development.">
+    <meta property="og:title" content="Pradipta Khan | Data Analyst & Data Engineer">
+    <meta property="og:description" content="Selected work across SQL data warehouses, AWS ETL pipelines, analytics apps, and multilingual AI tools.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-    <meta name="theme-color" content="#F5F3EC">
-    <title>Pradipta Khan | Data Analyst</title>
+    <meta name="theme-color" content="#F8F4EC">
+    <title>Pradipta Khan | Data Analyst &amp; Data Engineer</title>
 
-    <!-- Pre-load Theme to prevent FOUC -->
+    <!-- Pre-load Theme & skip preloader instantly if already seen this session -->
     <script>
-        if (localStorage.getItem('theme') === 'light') {
+        if (localStorage.getItem('theme') !== 'dark') {
             document.documentElement.setAttribute('data-theme', 'light');
         }
+        try {
+            if (sessionStorage.getItem('pk_intro_seen') === '1') {
+                document.documentElement.classList.add('intro-skip');
+            }
+        } catch (e) {}
     </script>
 
-    <!-- Google Fonts: Instrument Serif and Manrope -->
+    <!-- Google Fonts: Instrument Serif, Manrope, and JetBrains Mono (indices/metrics/timestamps) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@200;300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200;300;400;500;600&display=swap"
         rel="stylesheet">
 
     <!-- Lenis Setup -->
@@ -111,22 +116,61 @@
 
         <filter id="about-liquid">
             <feTurbulence type="fractalNoise" baseFrequency="0.01 0.015" numOctaves="3" result="noise" />
-            <feDisplacementMap id="about-displacement" in="SourceGraphic" in2="noise" scale="100" />
+            <feDisplacementMap id="about-displacement" in="SourceGraphic" in2="noise" scale="0" />
         </filter>
     </svg>
 
+    <!-- Unified 60fps Cinematic 3D Scroll World (Three.js r134) -->
+    <canvas id="cinema-3d-canvas" aria-hidden="true"></canvas>
+
+    <!-- Anamorphic Film Frame: Vignette + Animated Micro-Grain Overlay -->
+    <div class="cinema-vignette" aria-hidden="true"></div>
+    <div class="cinema-grain" aria-hidden="true"></div>
+
     <main id="main-wrapper">
         <section class="anti-hero" id="home">
-            <canvas id="hero-canvas" class="hero-canvas"></canvas>
+            <div class="hero-mesh-aura" aria-hidden="true"></div>
+            <div class="hero-spotlight-cone" aria-hidden="true"></div>
 
-            <div class="content">
-                <h1 class="title">Pradipta Khan</h1>
-                <p class="subtitle">Data Analyst & Engineer</p>
+            <!-- Subtle Editorial Corner Registration Crosshairs -->
+            <span class="hero-crosshair hero-crosshair--tl" aria-hidden="true">+</span>
+            <span class="hero-crosshair hero-crosshair--tr" aria-hidden="true">+</span>
+            <span class="hero-crosshair hero-crosshair--bl" aria-hidden="true">+</span>
+            <span class="hero-crosshair hero-crosshair--br" aria-hidden="true">+</span>
+
+            <canvas id="hero-canvas" class="hero-canvas" aria-label="Interactive particle name: PRADIPTA"></canvas>
+
+            <div class="content hero-kayzee-content">
+                <p class="hero-status-line">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>Data Analyst &amp; Engineer &nbsp;&middot;&nbsp; Open for 2026 Roles</span>
+                </p>
+                <h1 class="sr-only">Pradipta Khan &mdash; Data Analyst &amp; Data Engineer</h1>
+                <div class="hero-wordmark-spacer" aria-hidden="true"></div>
+                <p class="hero-tagline">I build fast data pipelines, clean SQL warehouses, and AI tools people actually use.</p>
+                <div class="hero-cta-row">
+                    <a href="#projects" class="hero-cta hero-cta--primary hero-cta--lux magnetic-btn" id="hero-explore-btn">
+                        <span>Explore Work</span>
+                        <span aria-hidden="true">&darr;</span>
+                    </a>
+                    <button type="button" class="hero-cta hero-cta--text magnetic-btn copy-email-btn" data-email="pradiptakhan005@gmail.com">
+                        <span class="copy-email-label">Copy Email &nearr;</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="scroll-indicator">
-                <span class="scroll-text">Scroll to Explore</span>
-                <div class="scroll-line"></div>
+            <!-- Subtle Bottom-Center Edge Cue -->
+            <div class="hero-edge-telemetry" aria-hidden="true">
+                <span class="hero-coords">22.59&deg; N &middot; 88.26&deg; E &middot; <span id="hero-ist-time">--:--:-- IST</span></span>
+                <span class="hero-scroll-hairline"></span>
+            </div>
+
+            <div class="tour-pill-wrap" id="tour-pill-wrap">
+                <button type="button" class="hero-floating-cta magnetic-btn" id="tour-trigger-btn">
+                    <span>New here? Take a quick tour</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+                <button type="button" class="tour-pill-dismiss" id="tour-dismiss-btn" aria-label="Dismiss quick tour">&times;</button>
             </div>
         </section>
 
@@ -138,207 +182,459 @@
 
         <!-- Horizontal Scroll Gallery -->
         <section class="projects-wrapper" id="projects">
+            <div class="projects-ambient-glow" id="projects-ambient-glow" aria-hidden="true"></div>
             <div class="projects-section-header premium-header-wrapper">
-                <p class="pre-title">01 // S E L E C T E D &nbsp; W O R K S</p>
-                <h2 class="main-title">The Arsenal</h2>
+                <div class="projects-header-row">
+                    <div>
+                        <p class="pre-title">01 // S E L E C T E D &nbsp; W O R K</p>
+                        <h2 class="main-title">Selected Work</h2>
+                    </div>
+                    <div class="projects-header-controls">
+                        <div class="projects-reel-counter" id="projects-reel-counter" aria-live="polite">
+                            <span class="reel-current" id="reel-current">01</span>
+                            <span class="reel-sep">/</span>
+                            <span class="reel-total">13</span>
+                        </div>
+                        <div class="view-toggle-pill" id="projects-view-toggle" role="group" aria-label="Projects view mode">
+                            <button type="button" class="view-toggle-btn active" data-view="gallery" aria-pressed="true">Gallery</button>
+                            <button type="button" class="view-toggle-btn" data-view="index" aria-pressed="false">Index</button>
+                        </div>
+                    </div>
+                </div>
             </div>
+            <!-- Scannable Single-Column Project Index Table (populated cleanly from DOM) -->
+            <div class="projects-index-view" id="projects-index-view" hidden></div>
             <div class="projects-track">
-                <!-- Project 1: Plotiva 2.0 -->
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/plotiva.png" alt="Plotiva 2.0">
-                            <div class="ai-badge">✦ AI VISUAL</div>
-                        </div>
+                <!-- 01: DataFjord -->
+                <article class="project-card" data-accent="rgba(76, 168, 178, 0.14)">
+                    <div class="project-meta-rail">
                         <span class="panel-number">01</span>
-                        <h2 class="massive-title">Plotiva</h2>
+                        <span class="project-cat-pill">Lakehouse &amp; AI</span>
+                        <span class="project-metric-pill">2.85s AI Query</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper project-cover">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/datafjord.png" alt="DataFjord Medallion Lakehouse & AI Analytics Workbench">
+                        </div>
                         <div class="project-details">
-                            <h3 class="panel-subtitle">No-Code Analytics Platform</h3>
-                            <p class="panel-desc">Empowering users with end-to-end ML pipelines via Python & Streamlit.
-                            </p>
+                            <h2 class="massive-title">DataFjord</h2>
+                            <h3 class="panel-subtitle">Multi-tenant Medallion Lakehouse &amp; AI Analytics Workbench</h3>
+                            <p class="panel-desc">Sub-3s streaming AI pipeline (2.85s uncached, 0.68s cache hits) uniting Data Vault, an AST-guarded SQL+Python Compute Canvas, Live Pulse BI, AutoML, and a DAG Flow Engine.</p>
+                            <div class="project-schematic" aria-label="Architecture flow">
+                                <span>CSV / Parquet</span><i>&rarr;</i><span>DuckDB</span><i>&rarr;</i><span>Supabase RLS</span><i>&rarr;</i><span>2.85s SSE AI</span>
+                            </div>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">Next.js</span>
+                                <span class="tech-pill">FastAPI</span>
+                                <span class="tech-pill">DuckDB</span>
+                                <span class="tech-pill">Supabase</span>
+                                <span class="tech-pill">Gemini Flash</span>
+                            </div>
                             <div class="project-links">
-                                <a href="https://plotiva-v2.streamlit.app/" target="_blank" rel="noopener noreferrer" class="action-btn">Launch
-                                    App</a>
-                                <a href="https://github.com/pradipta2005/PLOTIVA-2.O" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
+                                <a href="https://vektor-studio-lemon.vercel.app" target="_blank" rel="noopener noreferrer" class="action-btn">Live Demo &nearr;</a>
+                                <a href="https://github.com/pradipta2005/vektor-studio" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                                <button type="button" class="action-btn sql-inspect-btn" data-sql-preset="datafjord">Inspect Live Pipeline &rarr;</button>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <!-- Project 2: AWS ETL Pipeline -->
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/etl.png" alt="AWS ETL Pipeline">
-                            <div class="ai-badge">✦ AI VISUAL</div>
-                        </div>
+                <!-- 02: Samadhan Setu -->
+                <article class="project-card" data-accent="rgba(214, 146, 72, 0.14)">
+                    <div class="project-meta-rail">
                         <span class="panel-number">02</span>
-                        <h2 class="massive-title">AWS ETL</h2>
+                        <span class="project-cat-pill">Civic NLP &amp; Vector Routing</span>
+                        <span class="project-metric-pill">89.71% Top-1</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper project-cover">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/samadhan-setu.png" alt="Samadhan Setu Multilingual Civic Grievance Portal">
+                        </div>
                         <div class="project-details">
-                            <h3 class="panel-subtitle">Cloud Data Pipeline</h3>
-                            <p class="panel-desc">Orchestrating automated data flows using S3, Lambda, Glue, and Athena.
-                            </p>
+                            <h2 class="massive-title">Samadhan Setu</h2>
+                            <h3 class="panel-subtitle">Zero-LLM Multilingual Civic Grievance Portal &amp; Triage Dashboard</h3>
+                            <p class="panel-desc">Built for BharatGen Embeddathon (IIT Bombay) with 89.05% Macro-F1, 95.59% cross-lingual Recall@3, hazard detection, and 19,300 offline PIN codes across 15+ Indian scripts.</p>
+                            <div class="project-schematic" aria-label="Architecture flow">
+                                <span>15+ Scripts</span><i>&rarr;</i><span>param2-embed</span><i>&rarr;</i><span>Vector Triage</span><i>&rarr;</i><span>Leaflet Map</span>
+                            </div>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">param2-embedding</span>
+                                <span class="tech-pill">FastAPI</span>
+                                <span class="tech-pill">React/Vite</span>
+                                <span class="tech-pill">Leaflet</span>
+                            </div>
                             <div class="project-links">
-                                <a href="https://github.com/pradipta2005/AWS-ETL-Pipeline" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
+                                <a href="https://samadhan-setu-topaz.vercel.app/" target="_blank" rel="noopener noreferrer" class="action-btn">Live Demo &nearr;</a>
+                                <a href="https://github.com/pradipta2005/samadhan-setu" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <!-- Project 3: LEGO Set Explorer -->
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/lego.png" alt="LEGO Explorer">
-                            <div class="ai-badge">✦ AI VISUAL</div>
-                        </div>
+                <!-- 03: SQL Data Warehouse -->
+                <article class="project-card" data-accent="rgba(116, 178, 138, 0.13)">
+                    <div class="project-meta-rail">
                         <span class="panel-number">03</span>
-                        <h2 class="massive-title">Lego Explorer</h2>
+                        <span class="project-cat-pill">Data Warehousing</span>
+                        <span class="project-metric-pill">250K+ Rows &middot; 13+ Scripts</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper project-cover">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/sql-data-warehouse.png" alt="SQL Server Medallion Data Warehouse">
+                        </div>
                         <div class="project-details">
-                            <h3 class="panel-subtitle">End-to-End Data Analysis</h3>
-                            <p class="panel-desc">Decades of brick history modeled in MySQL and visualized in Power BI.
-                            </p>
+                            <h2 class="massive-title">SQL Warehouse</h2>
+                            <h3 class="panel-subtitle">SQL Server Medallion Warehouse &amp; Star Schema Analytics</h3>
+                            <p class="panel-desc">Integrates CRM &amp; ERP CSVs into gold.fact_sales, dim_customers, and dim_products with reusable reporting views and 13 SQL scripts for segmentation, cumulative revenue, and ranking.</p>
+                            <div class="project-schematic" aria-label="Architecture flow">
+                                <span>CRM + ERP CSVs</span><i>&rarr;</i><span>Bronze</span><i>&rarr;</i><span>Silver</span><i>&rarr;</i><span>Gold Star Schema</span>
+                            </div>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">SQL Server</span>
+                                <span class="tech-pill">T-SQL</span>
+                                <span class="tech-pill">Medallion</span>
+                                <span class="tech-pill">Star Schema</span>
+                            </div>
                             <div class="project-links">
-                                <a href="https://github.com/pradipta2005/LEGO-Set-Explorer" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
+                                <a href="https://github.com/pradipta2005/SQL-DataWarehouse-Project" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                                <button type="button" class="action-btn sql-inspect-btn" data-sql-preset="warehouse">Inspect Live Pipeline &rarr;</button>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <!-- Project 4: Restaurant Order Analysis -->
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/restaurant.png" alt="Restaurant SQL">
-                            <div class="ai-badge">✦ AI VISUAL</div>
-                        </div>
+                <!-- 04: Madhyamik AI Mitra -->
+                <article class="project-card" data-accent="rgba(218, 174, 96, 0.14)">
+                    <div class="project-meta-rail">
                         <span class="panel-number">04</span>
-                        <h2 class="massive-title">Order Analysis</h2>
+                        <span class="project-cat-pill">EdTech &amp; Live Voice AI</span>
+                        <span class="project-metric-pill">10-Yr PYQ + Live Voice</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper project-cover">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/madhyamik-ai-mitra.png" alt="Madhyamik AI Mitra Bilingual Study Companion">
+                        </div>
                         <div class="project-details">
-                            <h3 class="panel-subtitle">Performance Analytics</h3>
-                            <p class="panel-desc">SQL-powered deep dive into menu performance & customer order behavior.
-                            </p>
+                            <h2 class="massive-title">Madhyamik AI</h2>
+                            <h3 class="panel-subtitle">Autonomous Bilingual Study &amp; Live Voice Viva Companion</h3>
+                            <p class="panel-desc">10-year WBBSE PYQ bank (2016&ndash;2026), Interactive Blackboard Teacher, ~1.5&ndash;2.5s SSE streaming, live voice viva with Banglish transliteration, and 33 automated tests.</p>
+                            <div class="project-schematic" aria-label="Architecture flow">
+                                <span>WBBSE PYQs</span><i>&rarr;</i><span>Express SSE</span><i>&rarr;</i><span>Gemini Live WS</span><i>&rarr;</i><span>24kHz TTS</span>
+                            </div>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">React 19</span>
+                                <span class="tech-pill">TypeScript</span>
+                                <span class="tech-pill">Express</span>
+                                <span class="tech-pill">Gemini Live WS</span>
+                                <span class="tech-pill">Firebase</span>
+                            </div>
                             <div class="project-links">
-                                <a href="https://github.com/pradipta2005/Restaurant-Order-Analysis" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
+                                <a href="https://madhyamik-ai-mitra.onrender.com/" target="_blank" rel="noopener noreferrer" class="action-btn">Live Demo &nearr;</a>
+                                <a href="https://github.com/pradipta2005/madhyamik-AI-mitra" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <!-- Project 5: Rudrasish Mahato’s Portfolio -->
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/rudrasish.png" alt="Rudrasish Portfolio">
-                            <div class="ai-badge">✦ AI VISUAL</div>
-                        </div>
+                <!-- 05: PhonePe BI -->
+                <article class="project-card" data-accent="rgba(148, 114, 212, 0.14)">
+                    <div class="project-meta-rail">
                         <span class="panel-number">05</span>
-                        <h2 class="massive-title">Portfolio</h2>
+                        <span class="project-cat-pill">Fintech Analytics</span>
+                        <span class="project-metric-pill">4 Services &middot; 6 SQL Scripts</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper project-cover">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/phonepe-diagnostics.png" alt="PhonePe Payment Failure Diagnostics Dashboard">
+                        </div>
                         <div class="project-details">
-                            <h3 class="panel-subtitle">Photography Portfolio</h3>
-                            <p class="panel-desc">Personal portfolio built with modern frontend tech and high-end
-                                aesthetics.</p>
+                            <h2 class="massive-title">PhonePe BI</h2>
+                            <h3 class="panel-subtitle">SQL Payment Failure Diagnostics &amp; Financial Reporting</h3>
+                            <p class="panel-desc">Diagnoses payment success, failure root causes, and user trends across Recharge, Insurance, Loans, and Money Transfers (independent educational portfolio project).</p>
+                            <div class="project-schematic" aria-label="Architecture flow">
+                                <span>Txn Logs</span><i>&rarr;</i><span>SQL Diagnostics</span><i>&rarr;</i><span>Data Model</span><i>&rarr;</i><span>Power BI KPIs</span>
+                            </div>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">SQL</span>
+                                <span class="tech-pill">Power BI</span>
+                                <span class="tech-pill">Data Modeling</span>
+                                <span class="tech-pill">KPI Analytics</span>
+                            </div>
                             <div class="project-links">
-                                <a href="https://rudrasish-mahato-s-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Live Site</a>
-                                <a href="https://github.com/pradipta2005/Rudrasish-Mahato-s-Portfolio" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
+                                <a href="https://github.com/pradipta2005/payment-failure-diagnostics" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <!-- Project 6: Customer Behavior Analysis -->
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/customer.png" alt="Behavior EDA">
-                            <div class="ai-badge">✦ AI VISUAL</div>
-                        </div>
+                <!-- 06: Plotiva 2.0 -->
+                <article class="project-card" data-accent="rgba(203, 163, 101, 0.11)">
+                    <div class="project-meta-rail">
                         <span class="panel-number">06</span>
-                        <h2 class="massive-title">Behavior EDA</h2>
+                        <span class="project-cat-pill">No-Code AutoML</span>
+                        <span class="project-metric-pill">End-to-End Pipelines</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/plotiva.png" alt="Plotiva 2.0">
+                        </div>
                         <div class="project-details">
-                            <h3 class="panel-subtitle">Exploratory Analysis</h3>
-                            <p class="panel-desc">End-to-end EDA and interactive dashboard for shopping behavior
-                                patterns.</p>
+                            <h2 class="massive-title">Plotiva</h2>
+                            <h3 class="panel-subtitle">No-Code Data Science &amp; ML Workbench</h3>
+                            <p class="panel-desc">Visual workflow enabling rapid dataset profiling, preprocessing, visualization, and supervised ML training without writing boilerplate code.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">Python</span>
+                                <span class="tech-pill">Streamlit</span>
+                                <span class="tech-pill">Scikit-learn</span>
+                                <span class="tech-pill">Pandas</span>
+                            </div>
                             <div class="project-links">
-                                <a href="https://github.com/pradipta2005/Customer-Behavoiur-Analysis" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
+                                <a href="https://plotiva-v2.streamlit.app/" target="_blank" rel="noopener noreferrer" class="action-btn">Live Demo &nearr;</a>
+                                <a href="https://github.com/pradipta2005/PLOTIVA-2.O" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <!-- Project 7: AI Career Builder Pro -->
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/career.png" alt="AI Career Builder">
-                            <div class="ai-badge">✦ AI VISUAL</div>
-                        </div>
+                <!-- 07: AWS ETL Pipeline -->
+                <article class="project-card" data-accent="rgba(255, 153, 0, 0.11)">
+                    <div class="project-meta-rail">
                         <span class="panel-number">07</span>
-                        <h2 class="massive-title">Career AI</h2>
-                        <div class="project-details">
-                            <h3 class="panel-subtitle">AI Career Companion</h3>
-                            <p class="panel-desc">Intelligent assistant powered by Google Gemini AI for career
-                                optimization.</p>
-                            <div class="project-links">
-                                <a href="https://ai-career-builder.onrender.com" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Launch
-                                    App</a>
-                                <a href="https://github.com/pradipta2005/AI-Career-Builder-" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
-                            </div>
-                        </div>
+                        <span class="project-cat-pill">Cloud Data Engineering</span>
+                        <span class="project-metric-pill">Serverless S3&rarr;Athena</span>
                     </div>
-                </div>
-
-                <!-- Project 8: CarValue Pro -->
-                <div class="project-card">
                     <div class="project-content">
                         <div class="project-image-wrapper">
-                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/project_images/carvalue.png" alt="CarValue Pro">
-                            <div class="ai-badge">✦ AI VISUAL</div>
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/etl.png" alt="AWS ETL Pipeline">
                         </div>
-                        <span class="panel-number">08</span>
-                        <h2 class="massive-title">CarValue Pro</h2>
                         <div class="project-details">
-                            <h3 class="panel-subtitle">Price Predictor</h3>
-                            <p class="panel-desc">AI-Powered prediction engine using Flask and Scikit-learn
-                                pipelines.</p>
+                            <h2 class="massive-title">AWS ETL</h2>
+                            <h3 class="panel-subtitle">Serverless Cloud Ingestion &amp; Query Pipeline</h3>
+                            <p class="panel-desc">Automated cloud data pipeline that moves raw files into cataloged tables you can query directly with SQL in Athena.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">AWS S3</span>
+                                <span class="tech-pill">Lambda</span>
+                                <span class="tech-pill">AWS Glue</span>
+                                <span class="tech-pill">Athena</span>
+                            </div>
                             <div class="project-links">
-                                <a href="https://car-price-predictor-l3al.onrender.com/" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Launch App</a>
-                                <a href="https://github.com/pradipta2005/Car_Price_Predictor" target="_blank" rel="noopener noreferrer"
-                                    class="action-btn">Repository</a>
+                                <a href="https://github.com/pradipta2005/AWS-ETL-Pipeline" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
+
+                <!-- 08: LEGO Set Explorer -->
+                <article class="project-card" data-accent="rgba(203, 163, 101, 0.11)">
+                    <div class="project-meta-rail">
+                        <span class="panel-number">08</span>
+                        <span class="project-cat-pill">BI &amp; Relational Modeling</span>
+                        <span class="project-metric-pill">Multi-Decade Dataset</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/lego.png" alt="LEGO Explorer">
+                        </div>
+                        <div class="project-details">
+                            <h2 class="massive-title">Lego Explorer</h2>
+                            <h3 class="panel-subtitle">End-to-End Historical Catalog Analysis</h3>
+                            <p class="panel-desc">Decades of LEGO set themes, piece counts, and release history modeled in MySQL and surfaced through interactive Power BI drilldowns.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">MySQL</span>
+                                <span class="tech-pill">Power BI</span>
+                                <span class="tech-pill">DAX</span>
+                                <span class="tech-pill">Data Modeling</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="https://github.com/pradipta2005/LEGO-Set-Explorer" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 09: Restaurant Order Analysis -->
+                <article class="project-card" data-accent="rgba(173, 108, 74, 0.11)">
+                    <div class="project-meta-rail">
+                        <span class="panel-number">09</span>
+                        <span class="project-cat-pill">SQL Analytics</span>
+                        <span class="project-metric-pill">Menu &amp; Basket KPIs</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/restaurant.png" alt="Restaurant SQL">
+                        </div>
+                        <div class="project-details">
+                            <h2 class="massive-title">Order Analysis</h2>
+                            <h3 class="panel-subtitle">SQL Performance &amp; Menu Basket Analytics</h3>
+                            <p class="panel-desc">SQL deep dive uncovering high-margin menu items, peak order windows, and multi-item purchasing patterns using CTEs and window functions.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">SQL</span>
+                                <span class="tech-pill">CTEs</span>
+                                <span class="tech-pill">Window Functions</span>
+                                <span class="tech-pill">KPI Analysis</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="https://github.com/pradipta2005/Restaurant-Order-Analysis" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 10: Rudrasish Mahato's Portfolio -->
+                <article class="project-card" data-accent="rgba(203, 163, 101, 0.11)">
+                    <div class="project-meta-rail">
+                        <span class="panel-number">10</span>
+                        <span class="project-cat-pill">Frontend Craft</span>
+                        <span class="project-metric-pill">Vercel Live</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/rudrasish.png" alt="Rudrasish Portfolio">
+                        </div>
+                        <div class="project-details">
+                            <h2 class="massive-title">Client Portfolio</h2>
+                            <h3 class="panel-subtitle">Editorial Photography Showcase</h3>
+                            <p class="panel-desc">Personal photography portfolio built with clean typography, responsive galleries, and smooth scroll transitions.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">HTML5</span>
+                                <span class="tech-pill">CSS3</span>
+                                <span class="tech-pill">JavaScript</span>
+                                <span class="tech-pill">Vercel</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="https://rudrasish-mahato-s-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" class="action-btn">Live Demo &nearr;</a>
+                                <a href="https://github.com/pradipta2005/Rudrasish-Mahato-s-Portfolio" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 11: Customer Behavior Analysis -->
+                <article class="project-card" data-accent="rgba(116, 178, 138, 0.11)">
+                    <div class="project-meta-rail">
+                        <span class="panel-number">11</span>
+                        <span class="project-cat-pill">Exploratory Analysis</span>
+                        <span class="project-metric-pill">Cohort &amp; Spend EDA</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/customer.png" alt="Behavior EDA">
+                        </div>
+                        <div class="project-details">
+                            <h2 class="massive-title">Behavior EDA</h2>
+                            <h3 class="panel-subtitle">Customer Shopping &amp; Cohort Insights</h3>
+                            <p class="panel-desc">End-to-end exploratory data analysis and interactive visual dashboard identifying seasonal trends, discount sensitivity, and repeat buyers.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">Python</span>
+                                <span class="tech-pill">Pandas</span>
+                                <span class="tech-pill">Seaborn</span>
+                                <span class="tech-pill">EDA</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="https://github.com/pradipta2005/Customer-Behavoiur-Analysis" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 12: AI Career Builder Pro -->
+                <article class="project-card" data-accent="rgba(218, 174, 96, 0.11)">
+                    <div class="project-meta-rail">
+                        <span class="panel-number">12</span>
+                        <span class="project-cat-pill">Generative AI</span>
+                        <span class="project-metric-pill">Gemini Powered</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/career.png" alt="AI Career Builder">
+                        </div>
+                        <div class="project-details">
+                            <h2 class="massive-title">Career AI</h2>
+                            <h3 class="panel-subtitle">Gemini-Powered Career Optimization Suite</h3>
+                            <p class="panel-desc">Gemini-powered career assistant for resume reviews, role matching, and interview prep.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">Python</span>
+                                <span class="tech-pill">Google Gemini</span>
+                                <span class="tech-pill">Prompt Eng</span>
+                                <span class="tech-pill">Render</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="https://ai-career-builder.onrender.com" target="_blank" rel="noopener noreferrer" class="action-btn">Live Demo &nearr;</a>
+                                <a href="https://github.com/pradipta2005/AI-Career-Builder-" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 13: CarValue Pro -->
+                <article class="project-card" data-accent="rgba(148, 114, 212, 0.11)">
+                    <div class="project-meta-rail">
+                        <span class="panel-number">13</span>
+                        <span class="project-cat-pill">Predictive ML</span>
+                        <span class="project-metric-pill">10K+ Records &middot; Flask API</span>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-image-wrapper">
+                            <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/project_images/carvalue.png" alt="CarValue Pro">
+                        </div>
+                        <div class="project-details">
+                            <h2 class="massive-title">CarValue Pro</h2>
+                            <h3 class="panel-subtitle">Used-Vehicle Valuation Engine</h3>
+                            <p class="panel-desc">End-to-end regression pipeline wrapped in a Flask web service to estimate resale values from vehicle age, mileage, fuel, and transmission.</p>
+                            <div class="panel-tech-pills">
+                                <span class="tech-pill">Python</span>
+                                <span class="tech-pill">Flask</span>
+                                <span class="tech-pill">Scikit-learn</span>
+                                <span class="tech-pill">Regression</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="https://car-price-predictor-l3al.onrender.com/" target="_blank" rel="noopener noreferrer" class="action-btn">Live Demo &nearr;</a>
+                                <a href="https://github.com/pradipta2005/Car_Price_Predictor" target="_blank" rel="noopener noreferrer" class="action-btn">Repo &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
             </div>
         </section>
 
-        <div class="section-divider"></div>
+        <!-- Kinetic Marquee Ticker Divider (#projects -> #about) -->
+        <div class="kinetic-marquee" aria-hidden="true">
+            <div class="kinetic-marquee-track">
+                <span class="km-item">Data Engineering</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Medallion Lakehouse</span><i class="km-sep">&#9670;</i><span class="km-item">Vector NLP</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">DuckDB</span><i class="km-sep">&#9670;</i><span class="km-item">SQL Server</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Power BI</span><i class="km-sep">&#9670;</i><span class="km-item">Agentic AI</span><i class="km-sep">&#9670;</i>
+                <span class="km-item">Data Engineering</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Medallion Lakehouse</span><i class="km-sep">&#9670;</i><span class="km-item">Vector NLP</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">DuckDB</span><i class="km-sep">&#9670;</i><span class="km-item">SQL Server</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Power BI</span><i class="km-sep">&#9670;</i><span class="km-item">Agentic AI</span><i class="km-sep">&#9670;</i>
+            </div>
+        </div>
 
-        <!-- About Me Section -->
+        <!-- About Me Section (Scroll-locked Manifesto + Rotating 2D Starfield) -->
         <section class="about-section" id="about">
+            <canvas id="about-starfield-canvas" class="about-starfield-canvas" aria-hidden="true"></canvas>
+            <span class="about-watermark" aria-hidden="true">ABOUT</span>
             <div class="about-content">
                 <div class="premium-header-wrapper">
-                    <p class="pre-title">02 // B A C K G R O U N D</p>
-                    <h2 class="main-title">The Architect</h2>
+                    <p class="pre-title">02 // A B O U T</p>
+                    <h2 class="main-title">About</h2>
                 </div>
-                <h2 class="about-text" id="about-text">
-                    I'm a B.Tech CSE (Data Science) graduate who got obsessed with data.. I've built serverless pipelines on AWS,
-                    no-code ML platforms, and Power BI dashboards - all because I hate when good data goes to waste.
-                    Now I'm looking for a team that takes data just as seriously and turns data into decisions.
-                </h2>
+                <p class="about-text" id="about-text">I'm a data person who actually likes building the whole thing. From raw messy CSVs to SQL Server warehouses, fast DuckDB analytics apps, and multilingual AI tools&mdash;I care about making complex data feel simple, fast, and useful. Currently wrapping up my B.Tech in Data Science, shipping projects, and getting ready for my next role.</p>
+                <div class="about-stats-strip">
+                    <div class="about-stat">
+                        <span class="about-stat-val">7.91 CGPA</span>
+                        <span class="about-stat-lbl">B.Tech Data Science</span>
+                    </div>
+                    <div class="about-stat">
+                        <span class="about-stat-val">5 Flagships</span>
+                        <span class="about-stat-lbl">Data &amp; AI Projects</span>
+                    </div>
+                    <div class="about-stat">
+                        <span class="about-stat-val">15+ Scripts</span>
+                        <span class="about-stat-lbl">Indian Languages</span>
+                    </div>
+                </div>
             </div>
-            <div class="about-portrait-wrapper">
-                <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  src="./assets/my_image/Pass_photo.jpg" alt="Pradipta Khan Portrait" class="about-portrait">
+            <div class="about-portrait-col">
+                <div class="about-portrait-wrapper">
+                    <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/my_image/Pass_photo.jpg" alt="Pradipta Khan Portrait" class="about-portrait">
+                </div>
+                <p class="about-caption">FIG. 02 &mdash; PRADIPTA KHAN &middot; HOWRAH, INDIA</p>
             </div>
         </section>
 
@@ -346,47 +642,93 @@
 
         <!-- Experience Section -->
         <section class="experience-section" id="experience">
+            <div class="experience-ledger-bg" aria-hidden="true"></div>
             <div class="premium-header-wrapper" style="text-align:center; padding: 0 10vw;">
                 <p class="pre-title">03 // E X P E R I E N C E</p>
-                <h2 class="main-title">The Foundation</h2>
+                <h2 class="main-title">Experience</h2>
             </div>
 
             <div class="timeline-container">
-                <svg class="timeline-svg" viewBox="0 0 200 1000" preserveAspectRatio="none">
-                    <!-- Organically weaving line matching the exact positions of the dots -->
-                    <path class="timeline-path" vector-effect="non-scaling-stroke" d="M 100 0 
+                <svg class="timeline-svg" viewBox="0 0 200 1000" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="timeline-path-track" vector-effect="non-scaling-stroke" d="M 100 0 
                          C 100 75, 100 100, 100 150 
                          C 100 300, 150 325, 150 500 
                          C 150 675, 50 675, 50 850 
                          C 50 950, 100 950, 100 1000" fill="none" stroke-width="2" />
+                    <!-- Organically weaving line drawn by scroll -->
+                    <path class="timeline-path" vector-effect="non-scaling-stroke" d="M 100 0 
+                         C 100 75, 100 100, 100 150 
+                         C 100 300, 150 325, 150 500 
+                         C 150 675, 50 675, 50 850 
+                         C 50 950, 100 950, 100 1000" fill="none" stroke-width="2.5" />
+                    <circle class="timeline-pulse-dot" id="timeline-pulse-dot" cx="100" cy="0" r="5.5" />
                 </svg>
 
                 <div class="timeline-nodes">
                     <!-- Node 1 -->
-                    <div class="timeline-node" style="top: 15%; left: 100px;">
+                    <div class="timeline-node">
                         <div class="node-dot"></div>
-                        <div class="node-content">
-                            <h3 class="node-title">Data Science Intern(Remote)</h3>
+                        <article class="node-content exp-card spotlight-card">
+                            <div class="exp-card-meta">
+                                <span class="exp-index">01</span>
+                                <span class="exp-tag">2024 &middot; Remote Internship</span>
+                            </div>
+                            <h3 class="node-title">Data Science Intern</h3>
                             <p class="node-company">CodesOnBytes</p>
-                        </div>
+                            <ul class="exp-impact-list">
+                                <li>Cleaned &amp; profiled multi-source datasets across 5+ exploratory analytics workflows.</li>
+                                <li>Trained supervised ML baselines with structured feature engineering &amp; validation.</li>
+                            </ul>
+                            <div class="exp-pills">
+                                <span class="tech-pill">Python</span>
+                                <span class="tech-pill">EDA</span>
+                                <span class="tech-pill">Scikit-learn</span>
+                            </div>
+                        </article>
                     </div>
 
                     <!-- Node 2 -->
-                    <div class="timeline-node" style="top: 50%; left: 150px;">
+                    <div class="timeline-node">
                         <div class="node-dot"></div>
-                        <div class="node-content">
-                            <h3 class="node-title">Data Science Intern(Remote)</h3>
+                        <article class="node-content exp-card spotlight-card">
+                            <div class="exp-card-meta">
+                                <span class="exp-index">02</span>
+                                <span class="exp-tag">2024 &middot; Remote Internship</span>
+                            </div>
+                            <h3 class="node-title">Data Science Intern</h3>
                             <p class="node-company">Next24Tech</p>
-                        </div>
+                            <ul class="exp-impact-list">
+                                <li>Delivered 3 end-to-end predictive modeling notebooks with cross-validated evaluation.</li>
+                                <li>Built visual diagnostic reports translating model metrics into clear business takeaways.</li>
+                            </ul>
+                            <div class="exp-pills">
+                                <span class="tech-pill">Pandas</span>
+                                <span class="tech-pill">NumPy</span>
+                                <span class="tech-pill">Data Viz</span>
+                            </div>
+                        </article>
                     </div>
 
                     <!-- Node 3 -->
-                    <div class="timeline-node" style="top: 85%; left: 50px;">
+                    <div class="timeline-node">
                         <div class="node-dot"></div>
-                        <div class="node-content">
-                            <h3 class="node-title">Data Science & Analytics Training And Internship(Remote)</h3>
+                        <article class="node-content exp-card spotlight-card">
+                            <div class="exp-card-meta">
+                                <span class="exp-index">03</span>
+                                <span class="exp-tag">2025 &middot; Training &amp; Internship</span>
+                            </div>
+                            <h3 class="node-title">Data Science &amp; Analytics Intern</h3>
                             <p class="node-company">ZIDIO Development</p>
-                        </div>
+                            <ul class="exp-impact-list">
+                                <li>Engineered SQL &amp; Power BI KPI dashboards tracking cohort and operational performance.</li>
+                                <li>Automated recurring data-cleaning pipelines to standardize weekly stakeholder reporting.</li>
+                            </ul>
+                            <div class="exp-pills">
+                                <span class="tech-pill">SQL</span>
+                                <span class="tech-pill">Power BI</span>
+                                <span class="tech-pill">Analytics</span>
+                            </div>
+                        </article>
                     </div>
                 </div>
             </div>
@@ -397,13 +739,54 @@
         <!-- Skills Section -->
         <section class="skills-section" id="skills">
             <div class="premium-header-wrapper" style="text-align:center; padding: 0 10vw;">
-                <p class="pre-title">04 // P R O F I C I E N C I E S</p>
-                <h2 class="main-title">Technical Capabilities</h2>
+                <p class="pre-title">04 // S K I L L S &amp; &nbsp; T O O L S</p>
+                <h2 class="main-title">Skills &amp; Tools</h2>
             </div>
 
-            <!-- Physics Skills Bubbles -->
+            <!-- Physics Skills Arena + Orbital Telemetry Rings -->
             <div class="physics-skills-container" id="physics-container">
+                <svg class="skills-orbital-rings" viewBox="0 0 800 800" aria-hidden="true">
+                    <g class="orbit-ring orbit-ring--slow">
+                        <circle cx="400" cy="400" r="220" />
+                        <line x1="400" y1="170" x2="400" y2="190" />
+                        <line x1="400" y1="610" x2="400" y2="630" />
+                        <line x1="170" y1="400" x2="190" y2="400" />
+                        <line x1="610" y1="400" x2="630" y2="400" />
+                        <text x="400" y="160" text-anchor="middle">0&deg;</text>
+                        <text x="642" y="404" text-anchor="start">90&deg;</text>
+                        <text x="400" y="648" text-anchor="middle">180&deg;</text>
+                        <text x="158" y="404" text-anchor="end">270&deg;</text>
+                    </g>
+                    <g class="orbit-ring orbit-ring--reverse">
+                        <circle cx="400" cy="400" r="320" stroke-dasharray="4 10" />
+                    </g>
+                </svg>
                 <!-- Bubbles injected by JS -->
+            </div>
+
+            <!-- Split-Panel Skills Explorer -->
+            <div class="skill-inspector spotlight-card" id="skill-inspector" aria-live="polite">
+                <div class="skill-inspector-sidebar">
+                    <div class="skill-inspector-controls">
+                        <span class="skills-hint">Drag or click bubbles</span>
+                        <div class="skills-actions">
+                            <button type="button" class="skills-ctrl-btn" id="skills-shuffle-btn">Shuffle</button>
+                            <button type="button" class="skills-ctrl-btn" id="skills-reset-btn">Reset</button>
+                        </div>
+                    </div>
+                    <div class="skill-inspector-tabs" id="skill-inspector-tabs" role="tablist" aria-label="Skill categories"></div>
+                </div>
+                <div class="skill-inspector-body" id="skill-inspector-body">
+                    <div class="skill-inspector-head">
+                        <span class="skill-inspector-dot" id="skill-inspector-dot"></span>
+                        <div>
+                            <span class="skill-inspector-title" id="skill-inspector-title">Data Analytics &amp; BI</span>
+                            <p class="skill-inspector-summary" id="skill-inspector-summary">Executive KPI dashboards, relational querying, and decision-ready BI storytelling.</p>
+                        </div>
+                        <span class="skill-inspector-count" id="skill-inspector-count">06 SKILLS</span>
+                    </div>
+                    <div class="skill-inspector-list" id="skill-inspector-list"></div>
+                </div>
             </div>
         </section>
 
@@ -416,15 +799,16 @@
 
             <!-- Section Header -->
             <div class="premium-header-wrapper edu-header">
-                <p class="pre-title">05 // A C A D E M I C S</p>
-                <h2 class="main-title">The Foundation</h2>
+                <p class="pre-title">05 // E D U C A T I O N</p>
+                <h2 class="main-title">Education</h2>
             </div>
 
             <!-- Scroll Canvas: tall enough for the stack effect -->
             <div class="edu-scroll-canvas">
 
                 <!-- Card 1 — Higher Secondary (sticks first, gets pushed back) -->
-                <div class="edu-card edu-card--hs" id="edu-card-1">
+                <div class="edu-card spotlight-card edu-card--hs" id="edu-card-1">
+                    <span class="edu-top-accent" aria-hidden="true"></span>
                     <!-- Floating watermark -->
                     <span class="edu-watermark">92.6%</span>
 
@@ -454,14 +838,15 @@
                 </div>
 
                 <!-- Card 2 — B.Tech (slides over Card 1) -->
-                <div class="edu-card edu-card--btech" id="edu-card-2">
+                <div class="edu-card spotlight-card edu-card--btech" id="edu-card-2">
+                    <span class="edu-top-accent" aria-hidden="true"></span>
                     <!-- Floating watermark -->
                     <span class="edu-watermark">B.Tech</span>
 
                     <div class="edu-card-inner">
                         <div class="edu-card-meta">
                             <span class="edu-card-tag">Undergraduate</span>
-                            <span class="edu-card-year">2022 –July,2026</span>
+                            <span class="edu-card-year">2022 – 2026</span>
                         </div>
                         <h3 class="edu-card-title">B.Tech in Computer<br>Science Engineering<br><em>(Data Science)</em>
                         </h3>
@@ -493,21 +878,24 @@
         <!-- Certifications Accordion Section -->
         <section class="certifications-section" id="certifications">
             <div class="premium-header-wrapper">
-                <p class="pre-title">06 // C R E D E N T I A L S</p>
+                <p class="pre-title">06 // C E R T I F I C A T I O N S</p>
                 <h2 class="main-title">Certifications</h2>
             </div>
 
             <div class="accordion-container">
                 <!-- Accordion Item 1 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/nasa.jpeg">
-                            NASA Space Apps Challenge – Galactic Problem Solver</h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">NASA</span>
+                            <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/nasa.jpeg">
+                                NASA Space Apps Challenge &ndash; Galactic Problem Solver</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2024</p>
+                            <p class="cert-date">Issuer: NASA &middot; Issued: 2024</p>
                             <p class="cert-desc">Participated in the NASA Space Apps Challenge 2024, a global hackathon
                                 focused on solving real-world problems using space data and technology.</p>
                         </div>
@@ -516,14 +904,17 @@
 
                 <!-- Accordion Item 2 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/deloitte.png">
-                            Deloitte Data Analytics Job Simulation (Forage)</h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">Deloitte &middot; Forage</span>
+                            <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/deloitte.png">
+                                Deloitte Data Analytics Job Simulation (Forage)</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2025</p>
+                            <p class="cert-date">Issuer: Deloitte (Forage) &middot; Issued: 2025</p>
                             <p class="cert-desc">Completed real-world data analysis tasks including forensic analytics
                                 and business insights used in consulting.</p>
                         </div>
@@ -532,14 +923,17 @@
 
                 <!-- Accordion Item 3 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/data_engg.png">
-                            AWS Academy Data Engineering Virtual Internship</h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">AWS Academy</span>
+                            <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/data_engg.png">
+                                AWS Academy Data Engineering Virtual Internship</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2024</p>
+                            <p class="cert-date">Issuer: AWS Academy &middot; Issued: 2024</p>
                             <p class="cert-desc">Hands-on experience building data pipelines and working with
                                 cloud-based data engineering tools on AWS.</p>
                         </div>
@@ -548,14 +942,17 @@
 
                 <!-- Accordion Item 4 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/tata.png">
-                            Tata Data Visualization Job Simulation (Forage)</h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">Tata &middot; Forage</span>
+                            <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/tata.png">
+                                Tata Data Visualization Job Simulation (Forage)</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2024</p>
+                            <p class="cert-date">Issuer: Tata Group (Forage) &middot; Issued: 2024</p>
                             <p class="cert-desc">Applied business storytelling and data visualization techniques to
                                 generate actionable insights.</p>
                         </div>
@@ -563,14 +960,17 @@
                 </div>
                 <!-- Accordion Item 5 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/python.jpg">
-                            Python For Data Science - IBM </h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">IBM</span>
+                            <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/python.jpg">
+                                Python For Data Science - IBM</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2023</p>
+                            <p class="cert-date">Issuer: IBM &middot; Issued: 2023</p>
                             <p class="cert-desc">Built a strong foundation in Python programming for data analysis and
                                 real-world applications.</p>
                         </div>
@@ -578,14 +978,17 @@
                 </div>
                 <!-- Accordion Item 6 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/aws.png">
-                            AWS Academy Data Engineering (Badge)</h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">AWS Academy</span>
+                            <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/aws.png">
+                                AWS Academy Data Engineering (Badge)</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2024</p>
+                            <p class="cert-date">Issuer: AWS Academy &middot; Issued: 2024</p>
                             <p class="cert-desc">Validated knowledge of core data engineering concepts using AWS
                                 services and architecture.</p>
                         </div>
@@ -593,14 +996,17 @@
                 </div>
                 <!-- Accordion Item 7 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/c.png">
-                            NPTEL – Problem Solving Through Programming in C</h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">NPTEL</span>
+                            <h3 class="accordion-title cert-title" data-img="./assets/certificate_images/c.png">
+                                NPTEL &ndash; Problem Solving Through Programming in C</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2023</p>
+                            <p class="cert-date">Issuer: NPTEL &middot; Issued: 2023</p>
                             <p class="cert-desc">Developed fundamental programming and algorithmic thinking skills using
                                 C language.</p>
                         </div>
@@ -608,15 +1014,18 @@
                 </div>
                 <!-- Accordion Item 8 -->
                 <div class="accordion-item">
-                    <div class="accordion-header">
-                        <h3 class="accordion-title cert-title"
-                            data-img="./assets/certificate_images/effective_writting.png">
-                            NPTEL – Effective Writing (Elite)</h3>
+                    <div class="accordion-header" role="button" tabindex="0" aria-expanded="false">
+                        <div class="accordion-title-group">
+                            <span class="cert-issuer-pill">NPTEL &middot; Elite</span>
+                            <h3 class="accordion-title cert-title"
+                                data-img="./assets/certificate_images/effective_writting.png">
+                                NPTEL &ndash; Effective Writing (Elite)</h3>
+                        </div>
                         <span class="accordion-icon">+</span>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-details">
-                            <p class="cert-date">Issued: 2023</p>
+                            <p class="cert-date">Issuer: NPTEL &middot; Issued: 2023</p>
                             <p class="cert-desc">Enhanced professional communication and technical writing skills for
                                 clear and impactful expression.</p>
                         </div>
@@ -626,14 +1035,21 @@
 
         </section>
 
+        <!-- Kinetic Marquee Ticker Divider (above #contact) -->
+        <div class="kinetic-marquee" aria-hidden="true">
+            <div class="kinetic-marquee-track">
+                <span class="km-item">Data Engineering</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Medallion Lakehouse</span><i class="km-sep">&#9670;</i><span class="km-item">Vector NLP</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">DuckDB</span><i class="km-sep">&#9670;</i><span class="km-item">SQL Server</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Power BI</span><i class="km-sep">&#9670;</i><span class="km-item">Agentic AI</span><i class="km-sep">&#9670;</i>
+                <span class="km-item">Data Engineering</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Medallion Lakehouse</span><i class="km-sep">&#9670;</i><span class="km-item">Vector NLP</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">DuckDB</span><i class="km-sep">&#9670;</i><span class="km-item">SQL Server</span><i class="km-sep">&#9670;</i><span class="km-item km-serif">Power BI</span><i class="km-sep">&#9670;</i><span class="km-item">Agentic AI</span><i class="km-sep">&#9670;</i>
+            </div>
+        </div>
+
         <!-- Premium Footer -->
         <footer class="premium-footer" id="contact">
 
             <!-- Left Column: Typography & Contact Links -->
             <div class="footer-left">
-                <p class="footer-eyebrow">Available for opportunities</p>
-                <h2 class="footer-headline">Let's build<br><em>something</em><br><span
-                        class="remarkable-morph">remarkable.</span></h2>
+                <p class="footer-eyebrow">Open to full-time roles &amp; collaborations</p>
+                <h2 class="footer-headline">Let's build something <em>remarkable.</em></h2>
 
                 <nav class="footer-contact-links">
                     <a href="mailto:pradiptakhan005@gmail.com" class="scramble-link" data-label="Email"
@@ -644,27 +1060,38 @@
                         data-magnetic>GitHub</a>
                 </nav>
 
+                <div class="footer-action-row">
+                    <button type="button" class="hero-cta hero-cta--primary magnetic-btn copy-email-btn" data-email="pradiptakhan005@gmail.com">
+                        <span class="copy-email-label">Copy Email</span>
+                    </button>
+                    <span class="footer-email-text">pradiptakhan005@gmail.com</span>
+                </div>
+
                 <p class="footer-meta">
-                    <span>Pradipta Khan © 2025</span>
-                    <span class="footer-loc">Be Happy & Kind</span>
+                    <span>Built by Pradipta Khan &middot; Howrah, India &middot; 2026</span>
                 </p>
             </div>
 
-            <!-- Right Column: Three.js Globe -->
+            <!-- Right Column: Three.js Globe + Radar Aura + Offset Cockpit Card -->
             <div class="footer-globe-wrapper">
+                <div class="contact-radar-aura" aria-hidden="true"></div>
                 <canvas id="globe-canvas"></canvas>
 
-                <!-- Floating Holographic Terminal -->
+                <!-- Offset Glass Cockpit Terminal (keeps globe center clear) -->
                 <div class="holographic-wrapper">
-                    <div class="holographic-floater">
-                        <div class="holographic-terminal" id="holo-terminal">
-                            <div class="terminal-content">
-                                <p class="term-header">Location - HOWRAH, WEST BENGAL, INDIA</p>
-                                <p class="term-time" id="live-ist-time">LOCAL TIME (IST): 00:00:00</p>
-                            </div>
+                    <div class="holographic-terminal" id="holo-terminal">
+                        <div class="terminal-content">
+                            <p class="term-header"><span class="status-dot" aria-hidden="true"></span> Howrah, India &middot; <span id="live-ist-time">00:00:00 IST</span></p>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Signature Closing Centerpiece -->
+            <div class="footer-signature-wrap">
+                <span class="footer-sig-rule footer-sig-rule--left" aria-hidden="true"></span>
+                <p class="footer-signature" id="footer-signature">Be Happy &amp; Kind</p>
+                <span class="footer-sig-rule footer-sig-rule--right" aria-hidden="true"></span>
             </div>
         </footer>
     </main>
@@ -674,45 +1101,253 @@
         <!-- Single Background Container -->
         <div class="menu-hover-background"></div>
 
-        <nav class="menu-nav">
-            <a href="#home" class="menu-link" data-target="#home" data-menu-bg="none">Initiate Sequence</a>
+        <nav class="menu-nav" aria-label="Primary navigation">
             <a href="#projects" class="menu-link" data-target="#projects"
-                data-menu-bg="./assets/project_images/plotiva.png">Selected Works</a>
-            <a href="#about" class="menu-link" data-target="#about" data-menu-bg="./assets/my_image/Pass_photo.jpg">The
-                Architect</a>
+                data-menu-bg="./assets/project_images/plotiva.png"><span class="menu-index">01</span><span>Selected Work</span></a>
+            <a href="#about" class="menu-link" data-target="#about" data-menu-bg="./assets/my_image/Pass_photo.jpg"><span class="menu-index">02</span><span>About</span></a>
             <a href="#experience" class="menu-link" data-target="#experience"
-                data-menu-bg="./assets/experience.png">Experience</a>
+                data-menu-bg="./assets/experience.png"><span class="menu-index">03</span><span>Experience</span></a>
             <a href="#skills" class="menu-link" data-target="#skills"
-                data-menu-bg="./assets/skills.png">Proficiencies</a>
+                data-menu-bg="./assets/skills.png"><span class="menu-index">04</span><span>Skills &amp; Tools</span></a>
             <a href="#education" class="menu-link" data-target="#education"
-                data-menu-bg="./assets/education.png">Academic Foundation</a>
+                data-menu-bg="./assets/education.png"><span class="menu-index">05</span><span>Education</span></a>
             <a href="#certifications" class="menu-link" data-target="#certifications"
-                data-menu-bg="./assets/certificate_images/nasa.jpeg">Credentials</a>
-            <a href="#contact" class="menu-link" data-target="#contact" data-menu-bg="./assets/contact.jpg">System
-                Terminal</a>
+                data-menu-bg="./assets/certificate_images/nasa.jpeg"><span class="menu-index">06</span><span>Certifications</span></a>
         </nav>
+
+        <div class="menu-footer-socials">
+            <a href="mailto:pradiptakhan005@gmail.com">Email</a>
+            <a href="https://linkedin.com/in/pradipta-khan" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://github.com/pradipta2005" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="#contact" class="menu-link-compact" data-target="#contact">Contact &darr;</a>
+        </div>
     </div>
 
-    <!-- Top Nav Controls -->
-    <div class="premium-nav-hub">
-        <!-- Theme Toggle -->
-        <button class="theme-toggle-wrapper magnetic-btn" id="theme-toggle" aria-label="Toggle Theme">
-            <div class="theme-toggle-track">
-                <div class="theme-orb"></div>
+    <!-- Sleek Unboxed Editorial Top Bar -->
+    <header class="editorial-topbar" id="editorial-topbar" role="banner">
+        <div class="topbar-left">
+            <a href="#home" class="topbar-wordmark nav-monogram" aria-label="Scroll to top">Pradipta</a>
+            <span class="topbar-dot" aria-hidden="true"></span>
+            <span class="nav-active-section" id="nav-active-section">00 &middot; Intro</span>
+            <span class="topbar-depth" id="nav-scroll-depth" aria-hidden="true">00%</span>
+        </div>
+
+        <div class="topbar-right">
+            <!-- Raycast-Style Command Palette Trigger -->
+            <button type="button" class="topbar-cmd-btn" id="cmd-palette-btn" aria-label="Open command palette" title="Command Palette (Ctrl+K / Cmd+K)">
+                <span>&#8984;K</span>
+            </button>
+
+            <!-- Tactile Micro-Sound Toggle (Pure Web Audio API, Muted by Default) -->
+            <button type="button" class="topbar-sound-btn" id="sound-toggle" aria-label="Toggle subtle interface sound effects" aria-pressed="false" title="Sound off (click to enable)">
+                <span class="sound-eq" aria-hidden="true">
+                    <i></i><i></i><i></i>
+                </span>
+            </button>
+
+            <!-- Minimal Orbital Sun/Moon SVG Toggle -->
+            <button type="button" class="topbar-theme-btn" id="theme-toggle" aria-label="Toggle dark and light theme" title="Toggle theme">
+                <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+                </svg>
+            </button>
+
+            <!-- Tactile 2-Line Menu Trigger (morphs to X) -->
+            <button type="button" class="topbar-menu-btn" id="magnetic-menu" aria-expanded="false" aria-controls="menu-overlay" aria-label="Toggle menu">
+                <span class="menu-lines" aria-hidden="true">
+                    <span class="menu-line menu-line--1"></span>
+                    <span class="menu-line menu-line--2"></span>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Interactive 5-Step Floating Tour Guide Card -->
+    <aside class="tour-card" id="tour-card" aria-label="Quick portfolio tour" hidden>
+        <div class="tour-card-head">
+            <span class="tour-step-badge" id="tour-step-badge">01 / 05 &mdash; Hero</span>
+            <button type="button" class="tour-close-btn" id="tour-close-btn" aria-label="Close tour">&times;</button>
+        </div>
+        <p class="tour-step-text" id="tour-step-text">Move your cursor across PRADIPTA &mdash; the dots react.</p>
+        <div class="tour-progress-bar" aria-hidden="true"><span class="tour-progress-fill" id="tour-progress-fill"></span></div>
+        <div class="tour-card-actions">
+            <button type="button" class="tour-skip-btn" id="tour-skip-btn">Skip tour</button>
+            <div class="tour-nav-btns">
+                <button type="button" class="tour-nav-btn" id="tour-prev-btn">&larr; Back</button>
+                <button type="button" class="tour-nav-btn tour-nav-btn--primary" id="tour-next-btn">Next &rarr;</button>
             </div>
+        </div>
+    </aside>
+
+    <!-- PK · Quiet-Luxury Portfolio AI Assistant (100% Client-Side, Auto-Detect Language) -->
+    <div class="pk-agent" id="pk-agent" role="region" aria-label="PK Portfolio AI Assistant">
+        <button type="button" class="pk-trigger" id="pk-trigger" aria-expanded="false" aria-controls="pk-drawer" title="Ask PK (or press Space)">
+            <span class="pk-trigger-badge" aria-hidden="true">PK</span>
+            <span class="pk-trigger-label"><strong>Ask PK</strong></span>
+            <kbd class="vf-kbd" aria-hidden="true">Space</kbd>
         </button>
 
-        <!-- Fixed Magnetic Menu Button -->
-        <button class="magnetic-menu magnetic-btn" id="magnetic-menu">
-            [ MENU ]
-        </button>
+        <section class="pk-drawer" id="pk-drawer" data-mode="compact" aria-label="Chat with PK" hidden>
+            <!-- Top-right Drag-to-Resize Grip Handle (desktop docked mode) -->
+            <button type="button" class="pk-resize-handle" id="pk-resize-handle" aria-label="Drag to resize PK window" title="Drag to resize"></button>
+
+            <header class="pk-head">
+                <div class="pk-head-id">
+                    <span class="pk-monogram" aria-hidden="true">PK</span>
+                    <div class="pk-head-text">
+                        <span class="pk-name">Pradipta's Assistant</span>
+                        <span class="pk-status-row"><i class="pk-status-dot" id="pk-status-dot" aria-hidden="true"></i><span id="pk-status-text">Ready</span></span>
+                    </div>
+                </div>
+                <div class="pk-head-actions">
+                    <button type="button" class="pk-head-btn pk-exit-full-btn" id="pk-exit-full" title="Exit Fullscreen (Esc)" aria-label="Exit Fullscreen" hidden>Exit Fullscreen <kbd class="pk-esc-hint">Esc</kbd></button>
+                    <button type="button" class="pk-head-btn pk-mode-btn" id="pk-mode-wide" data-pk-mode="wide" title="Expand wide view" aria-label="Wide view">&#10064;</button>
+                    <button type="button" class="pk-head-btn pk-mode-btn" id="pk-mode-full" data-pk-mode="full" title="Fullscreen studio mode" aria-label="Fullscreen mode">&#x26F6;</button>
+                    <button type="button" class="pk-head-btn" id="pk-clear-chat" title="Clear chat" aria-label="Clear chat">Clear</button>
+                    <button type="button" class="pk-head-btn pk-close-btn" id="pk-close" aria-label="Close PK assistant" title="Close (Esc)">&times;</button>
+                </div>
+            </header>
+
+            <!-- Context-Aware Section Strip -->
+            <div class="pk-context-strip" id="pk-context-strip">
+                <span class="pk-context-label">Viewing: <strong id="pk-context-section">00 &middot; Intro</strong></span>
+                <button type="button" class="pk-context-ask" id="pk-context-ask">Ask about this section &rarr;</button>
+            </div>
+
+            <!-- Main Workspace (1-col docked, 2-col in Fullscreen Studio Mode) -->
+            <div class="pk-workspace">
+                <aside class="pk-rail" id="pk-rail" aria-label="PK Quick Directory">
+                    <p class="pk-rail-title">Directory</p>
+                    <div class="pk-rail-links">
+                        <button type="button" class="pk-rail-btn" data-q="Who is Pradipta and what are his preferred roles?">Profile &amp; Roles</button>
+                        <button type="button" class="pk-rail-btn" data-q="Show all 7 core projects">All 7 Core Projects</button>
+                        <button type="button" class="pk-rail-btn" data-q="List his skills and stack">Skills &amp; Stack</button>
+                        <button type="button" class="pk-rail-btn" data-q="Tell me about his experience">Experience</button>
+                        <button type="button" class="pk-rail-btn" data-q="Education and certifications">Education &amp; Certs</button>
+                        <button type="button" class="pk-rail-btn" data-q="How can I contact or hire Pradipta?">Contact</button>
+                    </div>
+                    <p class="pk-rail-title pk-rail-title--hist">Recent Prompts</p>
+                    <div class="pk-history-list" id="pk-history-list"></div>
+                </aside>
+
+                <div class="pk-stage">
+                    <div class="pk-feed" id="pk-feed" aria-live="polite"></div>
+
+                    <div class="pk-chips" id="pk-chips" role="group" aria-label="Starter prompts">
+                        <button type="button" class="pk-chip" data-q="Tell me about Samadhan Setu">Tell me about Samadhan Setu</button>
+                        <button type="button" class="pk-chip" data-q="Explain DataFjord's architecture">Explain DataFjord's architecture</button>
+                        <button type="button" class="pk-chip" data-q="What is Madhyamik AI Mitra?">What is Madhyamik AI Mitra?</button>
+                        <button type="button" class="pk-chip" data-q="Compare your top projects">Compare your top projects</button>
+                        <button type="button" class="pk-chip" data-q="How can I hire Pradipta?">How can I hire Pradipta?</button>
+                    </div>
+
+                    <form class="pk-composer" id="pk-composer" autocomplete="off">
+                        <input type="text" class="pk-input" id="pk-input" placeholder="Ask PK anything&hellip; (English, Hinglish, Banglish)" aria-label="Ask PK anything" />
+                        <button type="submit" class="pk-send-btn" id="pk-send-btn" aria-label="Send message">&uarr;</button>
+                    </form>
+                </div>
+            </div>
+        </section>
     </div>
+
+    <!-- Recruiter 30s Snapshot Card (Voice Flow triggered) -->
+    <aside class="vf-pitch-card" id="vf-pitch-card" aria-label="Pradipta Khan recruiter snapshot" hidden>
+        <div class="vf-pitch-head">
+            <span class="vf-pitch-eyebrow">30s Recruiter Snapshot</span>
+            <button type="button" class="vf-pitch-close" id="vf-pitch-close" aria-label="Close snapshot">&times;</button>
+        </div>
+        <ul class="vf-pitch-list">
+            <li><strong>B.Tech CSE (Data Science)</strong> &middot; 7.91 CGPA, shipping full-stack data &amp; AI systems.</li>
+            <li><strong>Ex-ZIDIO Intern</strong> &middot; Built SQL, Power BI &amp; automated ETL analytics workflows.</li>
+            <li><strong>Flagships: DataFjord &amp; Samadhan Setu</strong> &middot; Sub-3s Lakehouse AI &amp; 89.7% multilingual triage.</li>
+        </ul>
+        <div class="vf-pitch-actions">
+            <button type="button" class="vf-pitch-btn vf-pitch-btn--primary" id="vf-pitch-copy">Copy Email</button>
+            <button type="button" class="vf-pitch-btn" id="vf-pitch-work">View Work &rarr;</button>
+        </div>
+    </aside>
+
+    <!-- Copy Toast Notification -->
+    <div class="copy-toast" id="copy-toast" role="status" aria-live="polite">Email copied to clipboard &check;</div>
+
+    <!-- Raycast / Linear-Style ⌘K Command Palette -->
+    <div class="cmd-palette-backdrop" id="cmd-palette-backdrop" hidden>
+        <div class="cmd-palette" id="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette">
+            <div class="cmd-palette-head">
+                <span class="cmd-icon" aria-hidden="true">&#8984;</span>
+                <input type="text" class="cmd-input" id="cmd-input" placeholder="Search 13 projects, 6 skill stacks, or run an action..." autocomplete="off" spellcheck="false" />
+                <kbd class="cmd-esc">ESC</kbd>
+            </div>
+            <div class="cmd-list" id="cmd-list" role="listbox"></div>
+            <div class="cmd-foot">
+                <span>&uarr;&darr; Navigate</span>
+                <span>&crarr; Execute</span>
+                <span>ESC Close</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive IDE-Style Code & Architecture Inspector -->
+    <aside class="sql-drawer" id="sql-drawer" aria-label="Live pipeline IDE inspector" hidden>
+        <div class="sql-drawer-head">
+            <span class="sql-drawer-title">Pipeline Inspector &middot; IDE</span>
+            <button type="button" class="sql-drawer-close" id="sql-drawer-close" aria-label="Close inspector">&times;</button>
+        </div>
+        <div class="ide-tabs" role="tablist" aria-label="Inspector files">
+            <button type="button" class="ide-tab-btn active" data-ide-tab="query" role="tab" aria-selected="true">query.sql</button>
+            <button type="button" class="ide-tab-btn" data-ide-tab="arch" role="tab" aria-selected="false">architecture.txt</button>
+            <button type="button" class="ide-tab-btn" data-ide-tab="bench" role="tab" aria-selected="false">benchmarks.json</button>
+        </div>
+        <div class="sql-presets" id="sql-presets-row">
+            <button type="button" class="sql-preset-btn active" data-sql-preset="datafjord">DataFjord Latency</button>
+            <button type="button" class="sql-preset-btn" data-sql-preset="warehouse">SQL Warehouse</button>
+        </div>
+        <pre class="sql-editor"><code id="sql-query-code">SELECT layer, latency_s, notes
+FROM datafjord_metrics
+ORDER BY latency_s ASC;</code></pre>
+        <div class="sql-run-bar">
+            <div class="sql-run-left">
+                <button type="button" class="sql-run-btn" id="sql-run-btn">&#9654; Run Query</button>
+                <button type="button" class="sql-copy-btn" id="sql-copy-btn">Copy</button>
+            </div>
+            <span class="sql-status" id="sql-status">Ready &middot; DuckDB local preview</span>
+        </div>
+        <div class="sql-result-wrap" id="sql-result-wrap" hidden></div>
+    </aside>
+
+    <!-- Best Projects Inline Q&A Card (Voice Flow triggered) -->
+    <aside class="vf-best-card" id="vf-best-card" aria-label="Best projects highlight" hidden>
+        <div class="vf-pitch-head">
+            <span class="vf-pitch-eyebrow">Top 2 Flagship Systems</span>
+            <button type="button" class="vf-pitch-close" id="vf-best-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="vf-best-items">
+            <div class="vf-best-row">
+                <div>
+                    <strong>DataFjord</strong>
+                    <p>Medallion Lakehouse &middot; 2.85s uncached / 0.68s cached AI</p>
+                </div>
+                <button type="button" class="vf-pitch-btn vf-jump-proj" data-proj-idx="0">Open &rarr;</button>
+            </div>
+            <div class="vf-best-row">
+                <div>
+                    <strong>Samadhan Setu</strong>
+                    <p>IIT Bombay BharatGen &middot; 89.71% Top-1 across 15+ scripts</p>
+                </div>
+                <button type="button" class="vf-pitch-btn vf-jump-proj" data-proj-idx="1">Open &rarr;</button>
+            </div>
+        </div>
+    </aside>
 
     <!-- Custom Cursor -->
-    <div class="custom-cursor"></div>
+    <div class="custom-cursor"><span class="cursor-label">VIEW &nearr;</span></div>
 
     <!-- Isolated DOM Tracking Elements (must be BEFORE scripts) -->
-    <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';"  id="cert-hover-image" src="" alt="Certificate" />
+    <img decoding="async" id="cert-hover-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Certificate preview" />
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
