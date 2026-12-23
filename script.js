@@ -5466,20 +5466,50 @@ window.__playHeroTitleSequence = function () {
     const indexView = document.getElementById('projects-index-view');
     if (!wrapperEl || !toggle || !indexView) return;
 
+    // Floating 16:9 hover preview for desktop Index rows
+    let previewBox = document.getElementById('pi-hover-preview');
+    if (!previewBox) {
+        previewBox = document.createElement('div');
+        previewBox.id = 'pi-hover-preview';
+        previewBox.className = 'pi-hover-preview';
+        previewBox.setAttribute('aria-hidden', 'true');
+        previewBox.innerHTML = '<img alt="" loading="lazy">';
+        document.body.appendChild(previewBox);
+    }
+    const previewImg = previewBox.querySelector('img');
+    const canHoverPreview = typeof gsap !== 'undefined' && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let movePreviewX = null, movePreviewY = null, tiltPreview = null, lastPreviewX = 0;
+
+    if (canHoverPreview) {
+        gsap.set(previewBox, { xPercent: 14, yPercent: -55, scale: 0.86, opacity: 0, rotation: 0 });
+        movePreviewX = gsap.quickTo(previewBox, 'x', { duration: 0.28, ease: 'power3.out' });
+        movePreviewY = gsap.quickTo(previewBox, 'y', { duration: 0.28, ease: 'power3.out' });
+        tiltPreview = gsap.quickTo(previewBox, 'rotation', { duration: 0.32, ease: 'power2.out' });
+        indexView.addEventListener('mousemove', (e) => {
+            const vx = e.clientX - lastPreviewX;
+            lastPreviewX = e.clientX;
+            movePreviewX(e.clientX);
+            movePreviewY(e.clientY);
+            tiltPreview(Math.max(-5, Math.min(5, vx * 0.25)));
+        }, { passive: true });
+    }
+
     function buildIndexTable() {
         indexView.innerHTML = '';
         const head = document.createElement('div');
         head.className = 'pi-head';
-        head.innerHTML = '<span>#</span><span>Project</span><span>Key Metric</span><span>Primary Stack</span><span>Links</span>';
+        head.innerHTML = '<span>#</span><span>Project</span><span>Key Metric</span><span>Primary Stack</span><span>Links</span><span></span>';
         indexView.appendChild(head);
 
         document.querySelectorAll('.project-card').forEach((card) => {
             const num = card.querySelector('.panel-number')?.textContent?.trim() || '';
+            const cat = card.querySelector('.project-cat-pill')?.textContent?.trim() || '';
             const title = card.querySelector('.massive-title')?.textContent?.trim() || '';
             const metric = card.querySelector('.project-metric-pill')?.textContent?.trim() || '';
             const subtitle = card.querySelector('.panel-subtitle')?.textContent?.trim() || '';
             const desc = card.querySelector('.panel-desc')?.textContent?.trim() || '';
             const arch = card.querySelector('.project-schematic')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+            const coverSrc = card.querySelector('.project-image-wrapper img, .project-cover img')?.getAttribute('src') || '';
             const pills = Array.from(card.querySelectorAll('.panel-tech-pills .tech-pill')).slice(0, 3).map(p => p.textContent.trim()).join(' · ');
             const links = Array.from(card.querySelectorAll('.project-links a')).map(a => ({
                 label: a.textContent.trim(),
@@ -5497,28 +5527,48 @@ window.__playHeroTitleSequence = function () {
             const linksHtml = links.map(l => `<a class="pi-link" href="${l.href}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join('');
             mainBtn.innerHTML = `
                 <span class="pi-num">${num}</span>
-                <span class="pi-title">${title}</span>
+                <span class="pi-title-wrap">
+                    <span class="pi-title">${title}</span>
+                    ${cat ? `<span class="pi-cat">${cat}</span>` : ''}
+                </span>
                 <span class="pi-metric">${metric}</span>
                 <span class="pi-stack">${pills}</span>
                 <span class="pi-links">${linksHtml}</span>
+                <span class="pi-expand-glyph" aria-hidden="true">+</span>
             `;
             // Stop link clicks from toggling drawer
             mainBtn.querySelectorAll('a').forEach(a => a.addEventListener('click', (e) => e.stopPropagation()));
+
+            if (canHoverPreview && coverSrc) {
+                row.addEventListener('mouseenter', () => {
+                    if (previewImg.getAttribute('src') !== coverSrc) previewImg.src = coverSrc;
+                    gsap.to(previewBox, { opacity: 1, scale: 1, duration: 0.28, ease: 'power3.out' });
+                });
+                row.addEventListener('mouseleave', () => {
+                    tiltPreview(0);
+                    gsap.to(previewBox, { opacity: 0, scale: 0.86, duration: 0.2, ease: 'power2.in' });
+                });
+            }
 
             const drawer = document.createElement('div');
             drawer.className = 'pi-drawer';
             drawer.hidden = true;
             drawer.innerHTML = `
-                <div><strong>${subtitle}</strong> &mdash; ${desc}</div>
-                ${arch ? `<div class="pi-drawer-arch">${arch}</div>` : ''}
+                <div class="pi-drawer-body">
+                    <div><strong>${subtitle}</strong> &mdash; ${desc}</div>
+                    ${arch ? `<div class="pi-drawer-arch">${arch}</div>` : ''}
+                </div>
+                ${coverSrc ? `<div class="pi-drawer-thumb"><img src="${coverSrc}" alt="${title} preview" loading="lazy"></div>` : ''}
             `;
 
             mainBtn.addEventListener('click', () => {
                 const opening = drawer.hidden;
                 indexView.querySelectorAll('.pi-drawer').forEach(d => { d.hidden = true; });
+                indexView.querySelectorAll('.pi-row').forEach(r => r.classList.remove('is-expanded'));
                 indexView.querySelectorAll('.pi-row-main').forEach(b => b.setAttribute('aria-expanded', 'false'));
                 if (opening) {
                     drawer.hidden = false;
+                    row.classList.add('is-expanded');
                     mainBtn.setAttribute('aria-expanded', 'true');
                     if (window.__pkSound) window.__pkSound.tick();
                 }
@@ -5543,6 +5593,17 @@ window.__playHeroTitleSequence = function () {
             });
             wrapperEl.classList.toggle('is-index-mode', isIndex);
             indexView.hidden = !isIndex;
+
+            if (!isIndex && canHoverPreview) {
+                gsap.set(previewBox, { opacity: 0, scale: 0.86 });
+            }
+
+            if (isIndex && typeof gsap !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                gsap.fromTo(indexView.querySelectorAll('.pi-row'),
+                    { y: 18, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.45, stagger: 0.028, ease: 'power3.out', clearProps: 'transform,opacity' }
+                );
+            }
 
             if (typeof ScrollTrigger !== 'undefined') {
                 // Disable horizontal pin cleanly in Index mode, restore in Gallery mode
