@@ -110,31 +110,7 @@ function initProReveals() {
         );
     });
 
-    // 2. THE SEQUENTIAL CASCADE (Certificates) — Editorial slide-in
-    const certificates = document.querySelectorAll('.accordion-item');
-    if (certificates.length > 0) {
-        gsap.fromTo(certificates,
-            { x: -42, opacity: 0.25, skewX: -1.5 },
-            {
-                x: 0,
-                opacity: 1,
-                skewX: 0,
-                transformOrigin: "left center",
-                duration: 0.85,
-                stagger: 0.06,
-                ease: "expo.out",
-                scrollTrigger: {
-                    trigger: '.certifications-section',
-                    start: "top 86%",
-                    end: "bottom 10%",
-                    toggleActions: "play reverse play reverse"
-                },
-                onComplete: () => {
-                    gsap.set(certificates, { clearProps: "transform" });
-                }
-            }
-        );
-    }
+    // 2. Certifications reveal unified in init3DScrollAndTilt() below
 }
 
 // Initialize Lenis Smooth Scroll (with native fallback if CDN fails)
@@ -214,9 +190,13 @@ if (__introAlreadySeen) {
         gsap.set(".apex-role", { yPercent: 100, opacity: 0 });
         gsap.set(".apex-meta", { opacity: 0, y: 10 });
         gsap.set(".g-text", { yPercent: 100, opacity: 0 });
+        gsap.set(".apex-aperture-ring", { opacity: 0, scale: 0.72 });
+
+        const progressNumEl = document.getElementById("apex-progress-num");
+        const progressObj = { val: 0 };
 
         tl
-          // ─── PHASE 1: FAST KINETIC GREETING + META (<= 0.45s) ─────
+          // ─── PHASE 1: APERTURE + MONOGRAM + 00%→100% COUNTER ─────
           .to(".apex-meta", {
             opacity: 1,
             y: 0,
@@ -224,6 +204,20 @@ if (__introAlreadySeen) {
             stagger: 0.05,
             ease: "power3.out"
           })
+          .to(".apex-aperture-ring", {
+            opacity: 1,
+            scale: 1,
+            duration: 0.52,
+            ease: "expo.out"
+          }, "<")
+          .to(progressObj, {
+            val: 100,
+            duration: 0.85,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              if (progressNumEl) progressNumEl.textContent = `${String(Math.round(progressObj.val)).padStart(2, '0')}%`;
+            }
+          }, "<")
           .to(".g-text", {
             yPercent: 0,
             opacity: 1,
@@ -231,13 +225,9 @@ if (__introAlreadySeen) {
             stagger: 0.04,
             ease: "power3.out"
           }, "<")
-          .add(() => {
-            const s = document.getElementById("apex-status");
-            if (s) s.innerText = "READY";
-          }, "-=0.2")
 
-          // Brief hold (0.18s)
-          .to({}, { duration: 0.18 })
+          // Brief hold (0.16s)
+          .to({}, { duration: 0.16 })
 
           // ─── PHASE 2: COLLAPSE + BRAND + TENSION LINE (<= 0.55s) ─
           .to(".g-text", {
@@ -247,13 +237,19 @@ if (__introAlreadySeen) {
             stagger: 0.02,
             ease: "power3.in"
           })
+          .to(".apex-aperture-ring", {
+            scale: 1.18,
+            opacity: 0,
+            duration: 0.32,
+            ease: "power2.in"
+          }, "<")
           .to(".char", {
             yPercent: 0,
             opacity: 1,
             duration: 0.28,
             stagger: 0.018,
             ease: "power3.out"
-          }, "-=0.05")
+          }, "-=0.08")
           .to(".apex-role", {
             yPercent: 0,
             opacity: 1,
@@ -1044,34 +1040,7 @@ if (aboutWatermark && !window.matchMedia('(prefers-reduced-motion: reduce)').mat
  */
 const aboutText = document.getElementById('about-text');
 if (aboutText) {
-    const paras = aboutText.querySelectorAll('.about-para');
-    if (paras.length > 0) {
-        paras.forEach(p => {
-            const words = p.innerText.trim().split(/\s+/);
-            p.innerHTML = '';
-            words.forEach(word => {
-                if (!word) return;
-                const span = document.createElement('span');
-                span.className = 'about-word';
-                span.innerText = word;
-                p.appendChild(span);
-                p.appendChild(document.createTextNode(' '));
-            });
-        });
-    } else {
-        const words = aboutText.innerText.split(/\s+/);
-        aboutText.innerHTML = '';
-        words.forEach(word => {
-            if (!word) return;
-            const span = document.createElement('span');
-            span.className = 'about-word';
-            span.innerText = word;
-            aboutText.appendChild(span);
-            aboutText.appendChild(document.createTextNode(' '));
-        });
-    }
-
-    const wordSpans = aboutText.querySelectorAll('.about-word');
+    const aboutParagraphs = Array.from(aboutText.querySelectorAll('.about-para'));
     const portrait = document.querySelector('.about-portrait');
     const portraitWrapper = document.querySelector('.about-portrait-wrapper');
     const aboutDisplacement = document.getElementById('about-displacement');
@@ -1211,29 +1180,114 @@ if (aboutText) {
         resizeAboutCanvas();
     }
 
-    // --- 2. Scroll-Locked Pinned #about Manifesto Illumination ---
-    const isDesktopAbout = window.matchMedia('(min-width: 769px)').matches;
-    gsap.to(wordSpans, {
-        opacity: 1,
-        stagger: 0.08,
-        ease: "none",
-        scrollTrigger: {
-            trigger: '#about',
-            pin: true,
-            pinSpacing: true,
-            start: 'top top',
-            end: isDesktopAbout ? '+=340%' : '+=240%',
-            scrub: 1.1,
-            anticipatePin: 1,
-            refreshPriority: 8,
-            onUpdate: (self) => {
-                aboutScrollProgress = self.progress;
-                if (typeof window.wakeAboutStars === 'function') window.wakeAboutStars();
+    // --- 2. Unclipped Chapter-Style Scroll Reveal for #about ---
+    const prefersReducedAbout = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedAbout && aboutParagraphs.length > 0) {
+        gsap.fromTo(
+            aboutParagraphs,
+            { y: 28 },
+            {
+                y: 0,
+                duration: 0.85,
+                stagger: 0.14,
+                ease: 'power3.out',
+                clearProps: 'transform',
+                scrollTrigger: {
+                    trigger: '#about-text',
+                    start: 'top 82%',
+                    end: 'bottom 55%',
+                    toggleActions: 'play none none reverse'
+                }
             }
+        );
+
+        // Editorial reading-focus spotlight: highlight whichever paragraph is closest to reading band
+        aboutParagraphs.forEach((p, idx) => {
+            ScrollTrigger.create({
+                trigger: p,
+                start: 'top 66%',
+                end: 'bottom 34%',
+                onEnter: () => {
+                    aboutParagraphs.forEach((el, j) => el.classList.toggle('is-focused', j === idx));
+                },
+                onEnterBack: () => {
+                    aboutParagraphs.forEach((el, j) => el.classList.toggle('is-focused', j === idx));
+                }
+            });
+            p.addEventListener('mouseenter', () => {
+                aboutParagraphs.forEach((el, j) => el.classList.toggle('is-focused', j === idx));
+            });
+        });
+    }
+
+    // Track scroll progress smoothly for 2D starfield without pinning #about
+    ScrollTrigger.create({
+        trigger: '#about',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 0.7,
+        onUpdate: (self) => {
+            aboutScrollProgress = self.progress;
+            if (typeof window.wakeAboutStars === 'function') window.wakeAboutStars();
         }
     });
 
-    // Refresh downstream triggers (#experience, #skills, #education, #certifications, #contact) after #about pin + font/image settle
+    // Portrait curtain clip-path reveal + subtle luxury parallax drift + specular pointer glow
+    if (!prefersReducedAbout && portraitWrapper) {
+        gsap.fromTo(
+            portraitWrapper,
+            { clipPath: 'inset(12% 0% 0% 0% round 18px)' },
+            {
+                clipPath: 'inset(0% 0% 0% 0% round 18px)',
+                duration: 0.95,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: '.about-portrait-col',
+                    start: 'top 82%',
+                    toggleActions: 'play none none reverse'
+                }
+            }
+        );
+
+        gsap.fromTo(
+            '.about-portrait-col',
+            { y: -24 },
+            {
+                y: 24,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '#about',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 0.7
+                }
+            }
+        );
+
+        if (window.matchMedia('(pointer: fine)').matches) {
+            let pRaf = 0;
+            portraitWrapper.addEventListener('mousemove', (e) => {
+                if (pRaf) return;
+                const cx = e.clientX;
+                const cy = e.clientY;
+                pRaf = requestAnimationFrame(() => {
+                    pRaf = 0;
+                    const rect = portraitWrapper.getBoundingClientRect();
+                    const px = ((cx - rect.left) / rect.width) * 100;
+                    const py = ((cy - rect.top) / rect.height) * 100;
+                    portraitWrapper.style.setProperty('--px', `${px.toFixed(1)}%`);
+                    portraitWrapper.style.setProperty('--py', `${py.toFixed(1)}%`);
+                    portraitWrapper.style.setProperty('--psheen', '1');
+                });
+            }, { passive: true });
+
+            portraitWrapper.addEventListener('mouseleave', () => {
+                portraitWrapper.style.setProperty('--psheen', '0');
+            });
+        }
+    }
+
+    // Refresh downstream triggers (#experience, #skills, #education, #certifications, #contact) after layout settle
     if (typeof ScrollTrigger !== 'undefined') {
         ScrollTrigger.sort();
         requestAnimationFrame(() => {
@@ -1255,9 +1309,9 @@ if (aboutText) {
             ease: "none",
             scrollTrigger: {
                 trigger: '#about',
-                start: 'top 70%',
-                end: 'bottom 60%',
-                scrub: 1
+                start: 'top 75%',
+                end: 'bottom 55%',
+                scrub: 0.7
             }
         });
     }
@@ -2071,17 +2125,22 @@ const certTitles = document.querySelectorAll('.cert-title');
 
 if (certImg) {
     // Basic setup: permanent centering and initial zero-scale
-    gsap.set(certImg, { xPercent: -50, yPercent: -50, scale: 0.5, opacity: 0 });
+    gsap.set(certImg, { xPercent: -50, yPercent: -50, scale: 0.5, opacity: 0, rotation: 0 });
 
     const moveX = gsap.quickTo(certImg, "x", { duration: 0.28, ease: "power3" });
     const moveY = gsap.quickTo(certImg, "y", { duration: 0.28, ease: "power3" });
+    const tiltRot = gsap.quickTo(certImg, "rotation", { duration: 0.32, ease: "power2.out" });
     const certSection = document.getElementById('certifications');
+    let lastCertX = 0;
 
-    // Only track cursor while inside #certifications
+    // Track cursor & bank angle gently while inside #certifications
     if (certSection) {
         certSection.addEventListener("mousemove", (e) => {
+            const vx = e.clientX - lastCertX;
+            lastCertX = e.clientX;
             moveX(e.clientX);
             moveY(e.clientY);
+            tiltRot(Math.max(-7, Math.min(7, vx * 0.35)));
         }, { passive: true });
     }
 
@@ -2098,6 +2157,7 @@ if (certImg) {
         });
 
         hoverTarget.addEventListener("mouseleave", () => {
+            tiltRot(0);
             gsap.to(certImg, { opacity: 0, scale: 0.5, duration: 0.25, ease: "power2.in" });
         });
     });
@@ -2107,7 +2167,28 @@ accordions.forEach(item => {
     const header = item.querySelector('.accordion-header');
     const content = item.querySelector('.accordion-content');
     const details = item.querySelector('.accordion-details');
+    const titleEl = item.querySelector('.cert-title');
     if (!header || !content || !details) return;
+
+    // Wrap existing copy & attach inline archival preview thumbnail lazily
+    if (!details.querySelector('.cert-detail-copy')) {
+        const copyWrap = document.createElement('div');
+        copyWrap.className = 'cert-detail-copy';
+        while (details.firstChild) copyWrap.appendChild(details.firstChild);
+        details.appendChild(copyWrap);
+
+        const imgSrc = titleEl?.getAttribute('data-img');
+        if (imgSrc) {
+            const thumbBox = document.createElement('div');
+            thumbBox.className = 'cert-inline-preview';
+            const thumbImg = document.createElement('img');
+            thumbImg.src = imgSrc;
+            thumbImg.alt = `${titleEl.textContent.trim()} certificate preview`;
+            thumbImg.loading = 'lazy';
+            thumbBox.appendChild(thumbImg);
+            details.appendChild(thumbBox);
+        }
+    }
 
     const toggleItem = () => {
         const isActive = item.classList.contains('active');
@@ -3845,15 +3926,15 @@ window.addEventListener('load', () => {
             });
         }
 
-        // #certifications — "Crisp Deck Deal / Elevation Flip" + warm metallic border shimmer flash
+        // #certifications — Curtain Clip-Path + 3D Elevation Reveal + metallic shimmer sweep
         const certItems = document.querySelectorAll('.accordion-item');
         if (certItems.length > 0) {
             gsap.fromTo(certItems,
-                { transformPerspective: 1100, rotateX: -10, y: 40, opacity: 0.15, transformOrigin: 'top center' },
+                { transformPerspective: 1100, rotateX: -8, y: 36, clipPath: 'inset(0 0 100% 0)', opacity: 0.18, transformOrigin: 'top center' },
                 {
-                    rotateX: 0, y: 0, opacity: 1,
-                    duration: 0.72, stagger: 0.09,
-                    ease: 'power3.out', clearProps: 'transform',
+                    rotateX: 0, y: 0, clipPath: 'inset(0 0 0% 0)', opacity: 1,
+                    duration: 0.78, stagger: 0.08,
+                    ease: 'expo.out', clearProps: 'transform,clipPath',
                     scrollTrigger: {
                         trigger: '.certifications-section', start: 'top 86%', toggleActions: 'play none none reverse',
                         onEnter: () => {
@@ -3862,13 +3943,29 @@ window.addEventListener('load', () => {
                                     item.classList.remove('is-shimmering');
                                     void item.offsetWidth;
                                     item.classList.add('is-shimmering');
-                                }, idx * 90 + 480);
+                                }, idx * 80 + 460);
                             });
                         }
                     }
                 }
             );
         }
+
+        // Architectural .section-divider horizon draw across chapters
+        document.querySelectorAll('.section-divider').forEach(div => {
+            gsap.fromTo(div,
+                { scaleX: 0.22, opacity: 0.12 },
+                {
+                    scaleX: 1, opacity: 0.45,
+                    duration: 0.85, ease: 'expo.out',
+                    scrollTrigger: {
+                        trigger: div,
+                        start: 'top 92%',
+                        toggleActions: 'play none none reverse'
+                    }
+                }
+            );
+        });
 
         // #education — "Architectural Slide & Unfold" + top accent line draw
         const eduCards = document.querySelectorAll('.edu-card');

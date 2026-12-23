@@ -61,7 +61,8 @@
         <div class="apex-content">
             <!-- Corner metadata — top left -->
             <div class="apex-meta apex-meta--tl">
-                <span class="apex-status" id="apex-status">SYS.INIT</span>
+                <span class="apex-status-dot" aria-hidden="true"></span>
+                <span class="apex-status" id="apex-status">PRADIPTA KHAN</span>
             </div>
 
             <!-- Corner metadata — bottom right -->
@@ -69,13 +70,18 @@
                 <span id="apex-date">DATE</span>
                 <span class="apex-divider">/</span>
                 <span id="apex-time">TIME</span>
+                <span class="apex-divider">/</span>
+                <span id="apex-progress-num" class="apex-progress-num">00%</span>
             </div>
 
-            <!-- Premium Greeting -->
+            <!-- Subtle Studio Aperture Ring -->
+            <div class="apex-aperture-ring" aria-hidden="true"></div>
+
+            <!-- Luxury Studio Greeting -->
             <div class="apex-greeting">
-                <div class="greet-line small"><span class="g-text">ESTABLISHING CONNECTION</span></div>
-                <div class="greet-line large"><span class="g-text">Welcome</span></div>
-                <div class="greet-line subtitle"><span class="g-text">IT IS A PRIVILEGE TO HAVE YOU HERE.</span></div>
+                <div class="greet-line small"><span class="g-text">DATA &middot; SYSTEMS &middot; AI</span></div>
+                <div class="greet-line large"><span class="g-text">PK</span></div>
+                <div class="greet-line subtitle"><span class="g-text">HOWRAH, INDIA &middot; 2026</span></div>
             </div>
 
             <!-- The central geometric tension line -->
@@ -605,26 +611,32 @@
             </div>
         </div>
 
-        <!-- About Me Section (Scroll-locked Manifesto + Rotating 2D Starfield) -->
+        <!-- About Me Section (Editorial 2-Column Spread + Rotating 2D Starfield) -->
         <section class="about-section" id="about">
             <canvas id="about-starfield-canvas" class="about-starfield-canvas" aria-hidden="true"></canvas>
             <span class="about-watermark" aria-hidden="true">ABOUT</span>
-            <div class="about-content">
-                <div class="premium-header-wrapper">
-                    <p class="pre-title">02 // A B O U T</p>
-                    <h2 class="main-title">About</h2>
+            <div class="about-layout">
+                <div class="about-content">
+                    <div class="premium-header-wrapper">
+                        <p class="pre-title">02 // A B O U T</p>
+                        <h2 class="main-title">About</h2>
+                    </div>
+                    <div class="about-text" id="about-text">
+                        <p class="about-para is-focused" data-beat="01">I&rsquo;m <span class="about-em">Pradipta Khan</span>, a Computer Science Engineering (Data Science) graduate from NSHM Knowledge Campus, Durgapur (MAKAUT, 2022&ndash;2026, <span class="about-em">7.91 CGPA</span>), based in Howrah, West Bengal. I focus on turning messy, raw data into clean, reliable warehouses, cloud pipelines, and analytical dashboards that support real-world decisions.</p>
+                        <p class="about-para" data-beat="02">Most of my hands-on work sits across SQL data warehousing, AWS serverless engineering, and applied machine learning&mdash;from designing a <span class="about-em">Medallion Architecture</span> warehouse in SQL Server processing 250,000+ CRM and ERP records, to building an event-driven ETL pipeline with <span class="about-em">AWS S3, Lambda, Glue, and Athena</span>, diagnosing payment failures in Power BI, and deploying a Car Price Predictor API with Scikit-learn and Flask.</p>
+                        <p class="about-para" data-beat="03">During my Data Science &amp; Analytics internship at <span class="about-em">ZIDIO Development</span>, I cleaned and standardized 5,000+ structured records using Python (Pandas, NumPy)&mdash;improving downstream data quality metrics by 23%&mdash;and built a Linear Regression model achieving a <span class="about-em">0.91 R&sup2; score</span>. I&rsquo;m also an AWS Academy Graduate, IBM-certified in Python for Data Science, and a NASA International Space Apps Challenge participant, actively targeting entry-level Data Analyst, Data Engineer, SQL Developer, and AI/ML Engineer roles.</p>
+                    </div>
                 </div>
-                <div class="about-text" id="about-text">
-                    <p class="about-para">I&rsquo;m Pradipta Khan, a Computer Science Engineering (Data Science) graduate from NSHM Knowledge Campus, Durgapur (MAKAUT, 2022&ndash;2026, 7.91 CGPA), based in Howrah, West Bengal. I focus on turning messy, raw data into clean, reliable warehouses, cloud pipelines, and analytical dashboards that support real-world decisions.</p>
-                    <p class="about-para">Most of my hands-on work sits across SQL data warehousing, AWS serverless engineering, and applied machine learning&mdash;from designing a Medallion Architecture warehouse in SQL Server processing 250,000+ CRM and ERP records, to building an event-driven ETL pipeline with AWS S3, Lambda, Glue, and Athena, diagnosing payment failures in Power BI, and deploying a Car Price Predictor API with Scikit-learn and Flask.</p>
-                    <p class="about-para">During my Data Science &amp; Analytics internship at ZIDIO Development, I cleaned and standardized 5,000+ structured records using Python (Pandas, NumPy)&mdash;improving downstream data quality metrics by 23%&mdash;and built a Linear Regression model achieving a 0.91 R&sup2; score. I&rsquo;m also an AWS Academy Graduate, IBM-certified in Python for Data Science, and a NASA International Space Apps Challenge participant, actively targeting entry-level Data Analyst, Data Engineer, SQL Developer, and AI/ML Engineer roles.</p>
+                <div class="about-portrait-col">
+                    <div class="about-portrait-wrapper">
+                        <span class="portrait-corner portrait-corner--tl" aria-hidden="true"></span>
+                        <span class="portrait-corner portrait-corner--tr" aria-hidden="true"></span>
+                        <span class="portrait-corner portrait-corner--bl" aria-hidden="true"></span>
+                        <span class="portrait-corner portrait-corner--br" aria-hidden="true"></span>
+                        <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/my_image/Pass_photo.jpg" alt="Pradipta Khan Portrait" class="about-portrait">
+                    </div>
+                    <p class="about-caption"><span class="about-caption-dot" aria-hidden="true"></span>FIG. 02 &mdash; PRADIPTA KHAN &middot; HOWRAH, INDIA</p>
                 </div>
-            </div>
-            <div class="about-portrait-col">
-                <div class="about-portrait-wrapper">
-                    <img loading="lazy" decoding="async" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%25\' height=\'100%25\'%3E%3Crect width=\'100%25\' height=\'100%25\' fill=\'%23111\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' alignment-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23555\' font-family=\'sans-serif\'%3EImage Unavailable%3C/text%3E%3C/svg%3E';" src="./assets/my_image/Pass_photo.jpg" alt="Pradipta Khan Portrait" class="about-portrait">
-                </div>
-                <p class="about-caption">FIG. 02 &mdash; PRADIPTA KHAN &middot; HOWRAH, INDIA</p>
             </div>
         </section>
 
