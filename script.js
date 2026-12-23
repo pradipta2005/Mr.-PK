@@ -283,8 +283,7 @@ if (__introAlreadySeen) {
             scale: 1,
             opacity: 1,
             duration: 0.55,
-            ease: "expo.out",
-            onStart: () => { if (typeof window.__restartHeroSwirl === 'function') window.__restartHeroSwirl(); }
+            ease: "expo.out"
           }, "-=0.42")
 
           // ─── FINAL CLEANUP (~1.6s total) ──────────────────────────
@@ -368,8 +367,10 @@ function initHeroParticleWordmark() {
     }
     let palette = getPalette();
 
+    let heroParticlesAnimated = prefersReduced;
+    let formationActive = false;
     let formationStart = performance.now();
-    const FORMATION_DURATION = 1400;
+    const FORMATION_DURATION = 1350;
     let formationDone = prefersReduced;
 
     function buildWordmarkParticles() {
@@ -396,7 +397,7 @@ function initHeroParticleWordmark() {
         octx.fillText(word, w / 2, wordCy);
 
         const data = octx.getImageData(0, 0, off.width, off.height).data;
-        const step = w < 640 ? 4 : 3;
+        const step = w < 640 ? 3 : 2;
         const rawEstimate = [];
         for (let y = 0; y < off.height; y += step) {
             for (let x = 0; x < off.width; x += step) {
@@ -406,9 +407,10 @@ function initHeroParticleWordmark() {
             }
         }
 
-        const stride = rawEstimate.length > 5400 ? Math.ceil(rawEstimate.length / 5200) : 1;
+        const stride = rawEstimate.length > 6200 ? Math.ceil(rawEstimate.length / 6000) : 1;
         const cx = w / 2;
         const maxRad = Math.min(w, h) * 0.46;
+        const snapHome = prefersReduced || formationDone || heroParticlesAnimated;
 
         for (let i = 0; i < rawEstimate.length; i += stride) {
             const pt = rawEstimate[i];
@@ -417,13 +419,13 @@ function initHeroParticleWordmark() {
             const sx = cx + Math.cos(theta) * rad;
             const sy = wordCy + Math.sin(theta) * rad * 0.65;
             const swirlAngle = (Math.random() < 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.9);
-            // Ultra-fine organic jitter (±0.35px) for dense velvety metallic sand
+            // Soft organic jitter (±0.35px) for dense, sculptural metallic dust
             const jx = pt.x + (Math.random() - 0.5) * 0.7;
             const jy = pt.y + (Math.random() - 0.5) * 0.7;
 
             particles.push({
-                x: prefersReduced ? jx : sx,
-                y: prefersReduced ? jy : sy,
+                x: snapHome ? jx : sx,
+                y: snapHome ? jy : sy,
                 sx,
                 sy,
                 hx: jx,
@@ -432,18 +434,14 @@ function initHeroParticleWordmark() {
                 swirlAngle,
                 vx: 0,
                 vy: 0,
-                // Dense micro-grain radii (0.90px to 1.55px)
-                radius: 0.9 + Math.random() * 0.65,
+                // Richer sculptural radii (1.2px to 2.6px)
+                radius: 1.2 + Math.random() * 1.4,
                 shadeIdx: Math.floor(Math.random() * 6),
-                twinkle: Math.random() < 0.14,
+                twinkle: Math.random() < 0.20,
                 twinklePhase: Math.random() * Math.PI * 2,
-                twinkleSpeed: 0.001 + Math.random() * 0.001,
-                accent: Math.random() < 0.14
+                twinkleSpeed: 0.0011 + Math.random() * 0.0011,
+                accent: Math.random() < 0.16
             });
-        }
-
-        if (!prefersReduced && !formationDone) {
-            formationStart = performance.now();
         }
     }
 
@@ -453,7 +451,7 @@ function initHeroParticleWordmark() {
         canvas.width = Math.floor(w * DPR);
         canvas.height = Math.floor(h * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-        pointer.radius = w < 640 ? 72 : 95;
+        pointer.radius = w < 640 ? 80 : 112;
         buildWordmarkParticles();
         if (!rafId && isHeroVisible) renderFrame();
     }
@@ -468,6 +466,12 @@ function initHeroParticleWordmark() {
         lastFrameMs = nowMs;
         ctx.clearRect(0, 0, w, h);
 
+        // Hold particles cleanly paused until preloader clears and __restartHeroSwirl() fires once
+        if (!heroParticlesAnimated && !prefersReduced) {
+            rafId = null;
+            return;
+        }
+
         // 0. Subtle crisp typographic base silhouette beneath particles (zero patchy gaps)
         ctx.save();
         ctx.font = wordFontStr;
@@ -478,31 +482,32 @@ function initHeroParticleWordmark() {
         ctx.fillText('PRADIPTA', w / 2, wordCy);
         ctx.restore();
 
-        // 1. Formation swirl progress (0 -> 1 over ~1.4s)
+        // 1. Single-run formation swirl progress (0 -> 1)
         let forming = false;
         let easeT = 1;
-        if (!formationDone) {
+        if (formationActive && !formationDone) {
             const rawT = Math.min(1, (nowMs - formationStart) / FORMATION_DURATION);
             easeT = 1 - Math.pow(1 - rawT, 3);
             if (rawT >= 1) {
                 formationDone = true;
+                formationActive = false;
             } else {
                 forming = true;
             }
         }
 
-        // 3. Liquid-Silk Metallic Micro-Grain Wordmark + Smooth Brush Falloff
+        // 3. Dense Sculptural Particles + Playful Magnetic Vortex Swirl
         const r = pointer.radius * (rippleScale > 1 ? 1.28 : 1);
         const rSq = r * r;
         const cx = w / 2;
         const cy = wordCy;
         const waveTime = nowMs * 0.0016 * waveSpeed;
-        const damp = Math.pow(0.88, dt);
+        const damp = Math.pow(0.86, dt);
 
-        // Update active click shockwaves
+        // Update active click elastic shockwaves
         for (let s = shockwaves.length - 1; s >= 0; s--) {
             const sw = shockwaves[s];
-            sw.radius += 12.5 * dt;
+            sw.radius += 13.0 * dt;
             sw.life -= 0.02 * dt;
             if (sw.life <= 0) {
                 shockwaves.splice(s, 1);
@@ -512,8 +517,8 @@ function initHeroParticleWordmark() {
             ctx.beginPath();
             ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
             ctx.strokeStyle = palette.textAccent;
-            ctx.globalAlpha = sw.life * 0.24;
-            ctx.lineWidth = 1.25;
+            ctx.globalAlpha = sw.life * 0.28;
+            ctx.lineWidth = 1.4;
             ctx.stroke();
             ctx.restore();
         }
@@ -541,12 +546,12 @@ function initHeroParticleWordmark() {
                     if (dSq < rSq && dSq > 0.01) {
                         const d = Math.sqrt(dSq);
                         const falloff = (r - d) / r;
-                        // Smooth quadratic liquid brush-radius falloff
                         const force = falloff * falloff * rippleScale * dt;
                         const nx = dx / d;
                         const ny = dy / d;
-                        p.vx += (nx * force * 4.4) + (-ny * force * 1.15);
-                        p.vy += (ny * force * 4.4) + (nx * force * 1.15);
+                        // Playful magnetic swirl / vortex tangent + radial scatter
+                        p.vx += (nx * force * 4.8) + (-ny * force * 2.65);
+                        p.vy += (ny * force * 4.8) + (nx * force * 2.65);
                     }
                 }
                 if (!prefersReduced && shockwaves.length > 0) {
@@ -555,40 +560,41 @@ function initHeroParticleWordmark() {
                         const dx = p.x - sw.x;
                         const dy = p.y - sw.y;
                         const d = Math.hypot(dx, dy);
-                        if (Math.abs(d - sw.radius) < 36 && d > 0.01) {
-                            const push = sw.life * 5.2 * rippleScale * dt;
+                        if (Math.abs(d - sw.radius) < 38 && d > 0.01) {
+                            const push = sw.life * 6.2 * rippleScale * dt;
                             p.vx += (dx / d) * push;
                             p.vy += (dy / d) * push;
                         }
                     }
                 }
-                // Clamped dt velvet spring-damper (ease: 0.055, friction: 0.88)
-                p.vx += (p.hx - p.x) * 0.055 * dt;
-                p.vy += (p.hy - p.y) * 0.055 * dt;
+                // Velvet spring-damper (ease: 0.068, friction: 0.86)
+                p.vx += (p.hx - p.x) * 0.068 * dt;
+                p.vy += (p.hy - p.y) * 0.068 * dt;
                 p.vx *= damp;
                 p.vy *= damp;
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
             }
 
-            // Slow sweeping specular sheen (no jitter, no harsh strobe)
+            // Slow ambient breathing shimmer on ~20% of particles + lift swell (1.0 -> 1.45x)
             const wave = prefersReduced ? 0 : Math.sin(p.phaseX * 7.5 - waveTime);
-            const sheen = (!prefersReduced && wave > 0.55) ? (wave - 0.55) * 0.9 : 0;
+            const sheen = (!prefersReduced && wave > 0.55) ? (wave - 0.55) * 0.85 : 0;
             const twinklePulse = (!prefersReduced && p.twinkle)
                 ? (0.5 + 0.5 * Math.sin(nowMs * p.twinkleSpeed + p.twinklePhase))
                 : 0;
             const dispSq = (p.x - p.hx) * (p.x - p.hx) + (p.y - p.hy) * (p.y - p.hy);
-            const dispBoost = (!forming && dispSq > 10) ? Math.min(0.75, Math.sqrt(dispSq) * 0.024) : 0;
+            const dispNorm = (!forming && dispSq > 8) ? Math.min(1, Math.sqrt(dispSq) / 42) : 0;
+            const swellScale = 1 + dispNorm * 0.45;
             const baseAlpha = p.twinkle
-                ? (0.72 + twinklePulse * 0.24)
-                : (0.84 + sheen * 0.14);
-            const waveAlpha = prefersReduced ? 1 : Math.min(0.98, baseAlpha + dispBoost * 0.14);
+                ? (0.68 + twinklePulse * 0.30)
+                : (0.82 + sheen * 0.14);
+            const waveAlpha = prefersReduced ? 1 : Math.min(0.98, baseAlpha + dispNorm * 0.16);
 
             const isDisplaced = !forming && dispSq > 10;
             const fillColor = (isDisplaced || (!palette.isLight && sheen > 0.28))
                 ? palette.textAccent
                 : palette.stops[p.shadeIdx];
-            const dotR = p.radius + sheen * 0.24 + dispBoost * 0.62;
+            const dotR = (p.radius + sheen * 0.22) * swellScale;
             ctx.globalAlpha = waveAlpha;
             ctx.fillStyle = fillColor;
             ctx.beginPath();
@@ -600,11 +606,14 @@ function initHeroParticleWordmark() {
         rafId = prefersReduced ? null : requestAnimationFrame(renderFrame);
     }
 
-    // Expose restart & atmosphere hooks
+    // Strict single-run entrance hook (fires ONCE when preloader clears or on intro-skip)
     window.__restartHeroSwirl = () => {
-        if (prefersReduced) return;
+        if (prefersReduced || heroParticlesAnimated) return;
+        heroParticlesAnimated = true;
+        formationActive = true;
         formationDone = false;
         formationStart = performance.now();
+        lastFrameMs = performance.now();
         if (!rafId && isHeroVisible) renderFrame();
     };
     window.__setHeroAtmosphere = (mode) => {
@@ -1035,18 +1044,32 @@ if (aboutWatermark && !window.matchMedia('(prefers-reduced-motion: reduce)').mat
  */
 const aboutText = document.getElementById('about-text');
 if (aboutText) {
-    const textContent = aboutText.innerText;
-    const words = textContent.split(/\s+/);
-    aboutText.innerHTML = '';
-
-    words.forEach(word => {
-        if (!word) return;
-        const span = document.createElement('span');
-        span.className = 'about-word';
-        span.innerText = word;
-        aboutText.appendChild(span);
-        aboutText.appendChild(document.createTextNode(' '));
-    });
+    const paras = aboutText.querySelectorAll('.about-para');
+    if (paras.length > 0) {
+        paras.forEach(p => {
+            const words = p.innerText.trim().split(/\s+/);
+            p.innerHTML = '';
+            words.forEach(word => {
+                if (!word) return;
+                const span = document.createElement('span');
+                span.className = 'about-word';
+                span.innerText = word;
+                p.appendChild(span);
+                p.appendChild(document.createTextNode(' '));
+            });
+        });
+    } else {
+        const words = aboutText.innerText.split(/\s+/);
+        aboutText.innerHTML = '';
+        words.forEach(word => {
+            if (!word) return;
+            const span = document.createElement('span');
+            span.className = 'about-word';
+            span.innerText = word;
+            aboutText.appendChild(span);
+            aboutText.appendChild(document.createTextNode(' '));
+        });
+    }
 
     const wordSpans = aboutText.querySelectorAll('.about-word');
     const portrait = document.querySelector('.about-portrait');
@@ -1199,7 +1222,7 @@ if (aboutText) {
             pin: true,
             pinSpacing: true,
             start: 'top top',
-            end: isDesktopAbout ? '+=230%' : '+=170%',
+            end: isDesktopAbout ? '+=340%' : '+=240%',
             scrub: 1.1,
             anticipatePin: 1,
             refreshPriority: 8,
@@ -2252,11 +2275,12 @@ accordions.forEach(item => {
 
     let globeMouseX = 0, globeMouseY = 0;
     let targetTiltX = 0, targetTiltY = 0;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isGlobeVisible = false;
     let globeRafId = null;
 
     window.addEventListener('mousemove', (e) => {
-        if (!isGlobeVisible) return;
+        if (!isGlobeVisible || prefersReducedMotion) return;
         const rect = renderer.domElement.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         // NDC relative to canvas
@@ -2279,11 +2303,15 @@ accordions.forEach(item => {
     const targetVec = new THREE.Vector3();
 
     function animateGlobe() {
-        if (!isGlobeVisible) {
+        if (!isGlobeVisible || document.hidden) {
             globeRafId = null;
             return;
         }
-        globeRafId = requestAnimationFrame(animateGlobe);
+        if (!prefersReducedMotion) {
+            globeRafId = requestAnimationFrame(animateGlobe);
+        } else {
+            globeRafId = null;
+        }
         const t = clock.getElapsedTime();
 
         // Very slow, continuous auto-rotation
@@ -2362,10 +2390,17 @@ accordions.forEach(item => {
     }
 
     const contactSection = document.getElementById('contact') || canvas;
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isGlobeVisible && !globeRafId) {
+            clock.getDelta();
+            animateGlobe();
+        }
+    });
+
     if (typeof IntersectionObserver !== 'undefined') {
         new IntersectionObserver((entries) => {
             isGlobeVisible = entries[0].isIntersecting;
-            if (isGlobeVisible) {
+            if (isGlobeVisible && !document.hidden) {
                 resize();
                 if (!globeRafId) {
                     clock.getDelta();
@@ -2387,8 +2422,9 @@ accordions.forEach(item => {
     const timeEl = document.getElementById('live-ist-time');
     if (!terminal || !timeEl) return;
 
-    // Live clock (IST) — update immediately on load
+    // Live clock (IST) — update immediately on load and pause tick while tab is hidden
     const updateIST = () => {
+        if (document.hidden) return;
         const d = new Date();
         const options = { timeZone: 'Asia/Kolkata', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
         const formatted = d.toLocaleTimeString('en-US', options) + ' IST';
@@ -2398,6 +2434,9 @@ accordions.forEach(item => {
     };
     updateIST();
     setInterval(updateIST, 1000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateIST();
+    });
 
     // Parallax Tilt 3D mousemove
     terminal.addEventListener('mousemove', (e) => {
@@ -2441,47 +2480,40 @@ accordions.forEach(item => {
     const MAGNETIC_RADIUS = 80;   // px attraction zone
     const BINARY_CHARS = '01';
     const SCRAMBLE_FRAMES = 14;   // how many scrambled frames before resolving
+    const contactEl = document.getElementById('contact');
+    const links = Array.from(document.querySelectorAll('.scramble-link'));
+    if (!links.length) return;
 
-    document.querySelectorAll('.scramble-link').forEach(link => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isContactInView = false;
+    if (contactEl && typeof IntersectionObserver !== 'undefined') {
+        new IntersectionObserver((entries) => {
+            isContactInView = entries[0].isIntersecting;
+        }, { threshold: 0.02 }).observe(contactEl);
+    } else {
+        isContactInView = true;
+    }
+
+    const linkState = links.map(link => {
         const originalText = link.textContent.trim();
         let scrambleTimer = null;
         let magnetRafId = null;
         let linkX = 0, linkY = 0;
         let targetLX = 0, targetLY = 0;
 
-        // ── Magnetic Pull RAF ──
         function runMagnet() {
             linkX += (targetLX - linkX) * 0.12;
             linkY += (targetLY - linkY) * 0.12;
-            link.style.transform = `translate(${linkX}px, ${linkY}px)`;
+            link.style.transform = `translate3d(${linkX}px, ${linkY}px, 0)`;
 
-            if (Math.abs(linkX) > 0.05 || Math.abs(linkY) > 0.05) {
+            if (Math.abs(linkX - targetLX) > 0.05 || Math.abs(linkY - targetLY) > 0.05 || Math.abs(linkX) > 0.05 || Math.abs(linkY) > 0.05) {
                 magnetRafId = requestAnimationFrame(runMagnet);
             } else {
                 link.style.transform = '';
                 linkX = linkY = 0;
+                magnetRafId = null;
             }
         }
-
-        window.addEventListener('mousemove', (e) => {
-            const rect = link.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            const dx = e.clientX - cx;
-            const dy = e.clientY - cy;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < MAGNETIC_RADIUS) {
-                const pull = (MAGNETIC_RADIUS - dist) / MAGNETIC_RADIUS;
-                targetLX = dx * pull * 0.35;
-                targetLY = dy * pull * 0.35;
-                cancelAnimationFrame(magnetRafId);
-                runMagnet();
-            } else {
-                targetLX = 0;
-                targetLY = 0;
-            }
-        });
 
         // ── Binary Scramble Hover ──
         link.addEventListener('mouseenter', () => {
@@ -2493,7 +2525,6 @@ accordions.forEach(item => {
                     link.textContent = originalText;
                     return;
                 }
-                // Resolve letters one-by-one from left as frames increase
                 const resolvedCount = Math.floor(frame / SCRAMBLE_FRAMES * originalText.length);
                 let scrambled = originalText.slice(0, resolvedCount);
                 for (let i = resolvedCount; i < originalText.length; i++) {
@@ -2503,17 +2534,57 @@ accordions.forEach(item => {
                 }
                 link.textContent = scrambled;
                 frame++;
-            }, 22); // ~300ms total (22ms × 14 frames)
+            }, 22);
         });
 
         link.addEventListener('mouseleave', () => {
             clearInterval(scrambleTimer);
             link.textContent = originalText;
-            // Spring back
             targetLX = 0;
             targetLY = 0;
+            if (!magnetRafId) runMagnet();
         });
+
+        return {
+            link,
+            update(clientX, clientY) {
+                const rect = link.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = clientX - cx;
+                const dy = clientY - cy;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < MAGNETIC_RADIUS) {
+                    const pull = (MAGNETIC_RADIUS - dist) / MAGNETIC_RADIUS;
+                    targetLX = dx * pull * 0.35;
+                    targetLY = dy * pull * 0.35;
+                } else {
+                    targetLX = 0;
+                    targetLY = 0;
+                }
+                if ((targetLX !== 0 || targetLY !== 0 || linkX !== 0 || linkY !== 0) && !magnetRafId) {
+                    runMagnet();
+                }
+            }
+        };
     });
+
+    if (!prefersReduced && window.matchMedia('(pointer: fine)').matches) {
+        let footerMoveRaf = 0;
+        let lastX = 0, lastY = 0;
+        window.addEventListener('mousemove', (e) => {
+            if (!isContactInView) return;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            if (footerMoveRaf) return;
+            footerMoveRaf = requestAnimationFrame(() => {
+                footerMoveRaf = 0;
+                for (let i = 0; i < linkState.length; i++) {
+                    linkState[i].update(lastX, lastY);
+                }
+            });
+        }, { passive: true });
+    }
 })();
 
 /* ============================================================
@@ -2622,53 +2693,48 @@ accordions.forEach(item => {
    MAGNETIC NAV BUTTONS & THEME TOGGLE
    ============================================================ */
 (function initNavControls() {
-    // 1. Magnetic Hover Logic (exclude topbar buttons so corner controls never drift/overlap)
+    // 1. Magnetic Hover Logic (fine-pointer only, rAF throttled, exclude topbar)
     const magneticBtns = Array.from(document.querySelectorAll('.magnetic-btn'))
         .filter(btn => !btn.closest('.editorial-topbar'));
-    if (magneticBtns.length > 0) {
-        magneticBtns.forEach(btn => {
-            let neutralBounds;
+    if (magneticBtns.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(pointer: fine)').matches) {
+        let navMoveRaf = 0;
+        let navMx = 0, navMy = 0;
+        const btnStates = magneticBtns.map(btn => ({ btn, active: false }));
 
-            const updateBounds = () => {
-                const currentTransition = btn.style.transition;
-                const currentTransform = btn.style.transform;
-
-                btn.style.transition = 'none';
-                btn.style.transform = 'translate(0px, 0px)';
-
-                neutralBounds = btn.getBoundingClientRect();
-
-                setTimeout(() => {
-                    btn.style.transition = currentTransition;
-                    btn.style.transform = currentTransform;
-                }, 0);
-            };
-
-            window.addEventListener('load', updateBounds);
-            window.addEventListener('resize', updateBounds);
-            setTimeout(updateBounds, 150); // Ensure initial bounds are caught after layout
-
-            window.addEventListener('mousemove', (e) => {
-                if (!neutralBounds) return;
-
-                const cx = neutralBounds.left + neutralBounds.width / 2;
-                const cy = neutralBounds.top + neutralBounds.height / 2;
-
-                const dx = e.clientX - cx;
-                const dy = e.clientY - cy;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-
-                if (dist < 120) { // Hover radius
-                    const pullX = dx * 0.4;
-                    const pullY = dy * 0.4;
-                    btn.style.transition = 'transform 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
-                    btn.style.transform = `translate(${pullX}px, ${pullY}px)`;
-                } else {
-                    btn.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.1, 1)';
-                    btn.style.transform = 'translate(0px, 0px)';
+        window.addEventListener('mousemove', (e) => {
+            navMx = e.clientX;
+            navMy = e.clientY;
+            if (navMoveRaf) return;
+            navMoveRaf = requestAnimationFrame(() => {
+                navMoveRaf = 0;
+                const vh = window.innerHeight;
+                for (let i = 0; i < btnStates.length; i++) {
+                    const state = btnStates[i];
+                    const rect = state.btn.getBoundingClientRect();
+                    if (rect.bottom < -120 || rect.top > vh + 120) {
+                        if (state.active) {
+                            state.active = false;
+                            state.btn.style.transform = 'translate3d(0px, 0px, 0)';
+                        }
+                        continue;
+                    }
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const dx = navMx - cx;
+                    const dy = navMy - cy;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        state.active = true;
+                        state.btn.style.transition = 'transform 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+                        state.btn.style.transform = `translate3d(${dx * 0.36}px, ${dy * 0.36}px, 0)`;
+                    } else if (state.active) {
+                        state.active = false;
+                        state.btn.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.1, 1)';
+                        state.btn.style.transform = 'translate3d(0px, 0px, 0)';
+                    }
                 }
             });
-        });
+        }, { passive: true });
     }
 
     // 2. Theme Toggle Logic (Award-Winning Circular View Transition Radial Wipe)
@@ -4723,15 +4789,16 @@ window.addEventListener('load', () => {
         input.focus();
     }
 
-    function closeDrawer() {
+    function closeDrawer(restoreFocus = false) {
         isOpen = false;
         root.classList.remove('is-open');
         trigger.setAttribute('aria-expanded', 'false');
         drawer.hidden = true;
+        if (restoreFocus && trigger) trigger.focus();
     }
 
-    trigger.addEventListener('click', () => (isOpen ? closeDrawer() : openDrawer()));
-    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    trigger.addEventListener('click', () => (isOpen ? closeDrawer(false) : openDrawer()));
+    if (closeBtn) closeBtn.addEventListener('click', () => closeDrawer(true));
     composer.addEventListener('submit', (e) => {
         e.preventDefault();
         submitQuery(input.value);
@@ -4748,7 +4815,7 @@ window.addEventListener('load', () => {
             if (currentMode === 'full') {
                 setMode('compact');
             } else {
-                closeDrawer();
+                closeDrawer(true);
             }
         } else if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey) {
             const tag = (document.activeElement?.tagName || '').toLowerCase();
