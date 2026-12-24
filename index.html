@@ -3,13 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Pradipta Khan - Data Analyst and Data Engineer building SQL warehouses, ETL pipelines, and fast AI tools.">
     <meta name="keywords" content="Data Analyst, Data Engineer, Portfolio, Pradipta Khan, SQL, Python, Machine Learning">
     <meta name="author" content="Pradipta Khan">
     <meta property="og:title" content="Pradipta Khan | Data Analyst & Data Engineer">
     <meta property="og:description" content="Selected work across SQL data warehouses, AWS ETL pipelines, analytics apps, and multilingual AI tools.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%2307080C' stroke='%23D4AF6A' stroke-width='2.5'/%3E%3Cpath d='M16 45V19h11.5c5.2 0 8.5 3 8.5 7.6 0 4.6-3.3 7.6-8.5 7.6H21.5V45H16zm5.5-15.6h5.5c2.2 0 3.6-1.1 3.6-2.8 0-1.7-1.4-2.8-3.6-2.8h-5.5v5.6z' fill='%23F5EFE4'/%3E%3Cpath d='M36 19h5.2v11.6L50.8 19h6.4L46.4 31.6 57.6 45h-6.6l-9.8-12v12H36V19z' fill='%23D4AF6A'/%3E%3C/svg%3E">
     <meta name="theme-color" content="#F8F4EC">
     <title>Pradipta Khan | Data Analyst &amp; Data Engineer</title>
 
@@ -32,13 +32,11 @@
         href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200;300;400;500;600&display=swap"
         rel="stylesheet">
 
-    <!-- Lenis Setup -->
-    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-
-    <!-- GSAP & ScrollTrigger -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+    <!-- Core Animation & Scroll Libraries (deferred so first paint & preloader never block) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
@@ -129,9 +127,10 @@
     <!-- Unified 60fps Cinematic 3D Scroll World (Three.js r134) -->
     <canvas id="cinema-3d-canvas" aria-hidden="true"></canvas>
 
-    <!-- Anamorphic Film Frame: Vignette + Animated Micro-Grain Overlay -->
+    <!-- Anamorphic Film Frame: Vignette + Animated Micro-Grain + Architectural Perimeter Hairline -->
     <div class="cinema-vignette" aria-hidden="true"></div>
     <div class="cinema-grain" aria-hidden="true"></div>
+    <div class="cinema-frame" aria-hidden="true"></div>
 
     <main id="main-wrapper">
         <section class="anti-hero" id="home">
@@ -153,7 +152,8 @@
                 </p>
                 <h1 class="sr-only">Pradipta Khan &mdash; Data Analyst &amp; Data Engineer</h1>
                 <div class="hero-wordmark-spacer" aria-hidden="true"></div>
-                <p class="hero-tagline">I build fast data pipelines, clean SQL warehouses, and AI tools people actually use.</p>
+                <p class="hero-tagline">I build <em>fast data pipelines,</em> clean SQL warehouses, and <em>AI tools</em> people actually use.</p>
+                <p class="hero-particle-hint" id="hero-particle-hint" aria-hidden="true">Move cursor across wordmark &middot; Click to ripple</p>
                 <div class="hero-cta-row">
                     <a href="#projects" class="hero-cta hero-cta--primary hero-cta--lux magnetic-btn" id="hero-explore-btn">
                         <span>Explore Work</span>
@@ -208,8 +208,20 @@
                     </div>
                 </div>
             </div>
-            <!-- Scannable Single-Column Project Index Table (populated cleanly from DOM) -->
+            <!-- Filterable Scannable Project Index Table (populated cleanly from DOM) -->
+            <div class="pi-filter-bar" id="pi-filter-bar" role="group" aria-label="Filter projects by domain" hidden>
+                <button type="button" class="pi-filter-btn active" data-filter="all">All (13)</button>
+                <button type="button" class="pi-filter-btn" data-filter="ai">AI &amp; NLP</button>
+                <button type="button" class="pi-filter-btn" data-filter="data">Data Engineering</button>
+                <button type="button" class="pi-filter-btn" data-filter="bi">Analytics &amp; BI</button>
+                <button type="button" class="pi-filter-btn" data-filter="ml">ML &amp; Web</button>
+            </div>
             <div class="projects-index-view" id="projects-index-view" hidden></div>
+            <div class="projects-reel-bar" id="projects-reel-bar" aria-label="Project gallery progress">
+                <span class="reel-bar-label">REEL</span>
+                <div class="reel-dots" id="projects-reel-dots"></div>
+                <span class="reel-bar-active" id="reel-active-name">01 &middot; DATAFJORD</span>
+            </div>
             <div class="projects-track">
                 <!-- 01: DataFjord -->
                 <article class="project-card" data-accent="rgba(76, 168, 178, 0.14)">
@@ -626,6 +638,11 @@
                         <p class="about-para" data-beat="02">Most of my hands-on work sits across SQL data warehousing, AWS serverless engineering, and applied machine learning&mdash;from designing a <span class="about-em">Medallion Architecture</span> warehouse in SQL Server processing 250,000+ CRM and ERP records, to building an event-driven ETL pipeline with <span class="about-em">AWS S3, Lambda, Glue, and Athena</span>, diagnosing payment failures in Power BI, and deploying a Car Price Predictor API with Scikit-learn and Flask.</p>
                         <p class="about-para" data-beat="03">During my Data Science &amp; Analytics internship at <span class="about-em">ZIDIO Development</span>, I cleaned and standardized 5,000+ structured records using Python (Pandas, NumPy)&mdash;improving downstream data quality metrics by 23%&mdash;and built a Linear Regression model achieving a <span class="about-em">0.91 R&sup2; score</span>. I&rsquo;m also an AWS Academy Graduate, IBM-certified in Python for Data Science, and a NASA International Space Apps Challenge participant, actively targeting entry-level Data Analyst, Data Engineer, SQL Developer, and AI/ML Engineer roles.</p>
                     </div>
+                    <div class="about-dossier-actions">
+                        <button type="button" class="dossier-btn" id="dossier-ask-pk">Ask PK Assistant &rarr;</button>
+                        <button type="button" class="dossier-btn" id="dossier-open-cmd">Command Index &#8984;K</button>
+                        <button type="button" class="dossier-btn sql-inspect-btn" data-sql-preset="datafjord">Inspect Architecture &rarr;</button>
+                    </div>
                 </div>
                 <div class="about-portrait-col">
                     <div class="about-portrait-wrapper">
@@ -637,6 +654,57 @@
                     </div>
                     <p class="about-caption"><span class="about-caption-dot" aria-hidden="true"></span>FIG. 02 &mdash; PRADIPTA KHAN &middot; HOWRAH, INDIA</p>
                 </div>
+            </div>
+
+            <!-- Core Specializations Grid (Interactive, zero clutter) -->
+            <div class="about-telemetry-grid about-specs-grid" aria-label="Core specializations">
+                <button type="button" class="telemetry-cell spec-card spotlight-card" data-skill-jump="Databases &amp; Data Modeling">
+                    <div class="spec-card-top">
+                        <span class="spec-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V5.5"/><path d="M4.5 12v6.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V12"/></svg>
+                        </span>
+                        <span class="spec-arrow" aria-hidden="true">&nearr;</span>
+                    </div>
+                    <span class="telemetry-idx">CORE &middot; SQL</span>
+                    <strong class="telemetry-val spec-title">SQL &amp; Warehousing</strong>
+                    <span class="telemetry-lbl">Star Schema &middot; T-SQL &middot; PostgreSQL</span>
+                </button>
+
+                <button type="button" class="telemetry-cell spec-card spotlight-card" data-skill-jump="Data Analytics &amp; BI">
+                    <div class="spec-card-top">
+                        <span class="spec-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/><path d="m6.5 9.5 5-4 4 3 3-3.5"/></svg>
+                        </span>
+                        <span class="spec-arrow" aria-hidden="true">&nearr;</span>
+                    </div>
+                    <span class="telemetry-idx">CORE &middot; ANALYTICS</span>
+                    <strong class="telemetry-val spec-title">Data Analysis &amp; BI</strong>
+                    <span class="telemetry-lbl">Power BI &middot; DAX &middot; KPI Modeling</span>
+                </button>
+
+                <button type="button" class="telemetry-cell spec-card spotlight-card" data-skill-jump="Cloud &amp; Data Engineering">
+                    <div class="spec-card-top">
+                        <span class="spec-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="5" rx="1.2"/><rect x="15" y="4" width="6" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="5" rx="1.2"/><path d="M6 9v2.5a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 11.5V9"/><path d="M12 13v2"/></svg>
+                        </span>
+                        <span class="spec-arrow" aria-hidden="true">&nearr;</span>
+                    </div>
+                    <span class="telemetry-idx">CORE &middot; PIPELINES</span>
+                    <strong class="telemetry-val spec-title">Data Engineering</strong>
+                    <span class="telemetry-lbl">AWS ETL &middot; Medallion &middot; DuckDB</span>
+                </button>
+
+                <button type="button" class="telemetry-cell spec-card spotlight-card" data-skill-jump="AI &amp; LLM Technologies">
+                    <div class="spec-card-top">
+                        <span class="spec-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 5.6L19.5 11l-5.4 2.4L12 19l-2.1-5.6L4.5 11l5.4-2.4Z"/><circle cx="19" cy="5" r="1.2"/><circle cx="5" cy="19" r="1.2"/></svg>
+                        </span>
+                        <span class="spec-arrow" aria-hidden="true">&nearr;</span>
+                    </div>
+                    <span class="telemetry-idx">CORE &middot; INTELLIGENCE</span>
+                    <strong class="telemetry-val spec-title">AI, LLMs &amp; RAG</strong>
+                    <span class="telemetry-lbl">Agentic Workflows &middot; Vector Search</span>
+                </button>
             </div>
         </section>
 
@@ -1047,9 +1115,14 @@
 
         <!-- Premium Footer -->
         <footer class="premium-footer" id="contact">
+            <span class="footer-watermark" aria-hidden="true">CONNECT</span>
 
             <!-- Left Column: Typography & Contact Links -->
             <div class="footer-left">
+                <div class="footer-status-badge">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>Available for 2026 Roles &middot; Replies &lt; 24h</span>
+                </div>
                 <p class="footer-eyebrow">Open to full-time roles &amp; collaborations</p>
                 <h2 class="footer-headline">Let's build something <em>remarkable.</em></h2>
 
@@ -1128,7 +1201,15 @@
     <!-- Sleek Unboxed Editorial Top Bar -->
     <header class="editorial-topbar" id="editorial-topbar" role="banner">
         <div class="topbar-left">
-            <a href="#home" class="topbar-wordmark nav-monogram" aria-label="Scroll to top">Pradipta</a>
+            <a href="#home" class="topbar-wordmark nav-monogram" aria-label="Pradipta Khan — Scroll to top">
+                <svg class="pk-brand-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="33" height="33" rx="9" class="pk-logo-frame"/>
+                    <path d="M9.5 25V11h6.1c2.85 0 4.65 1.6 4.65 4.15 0 2.55-1.8 4.15-4.65 4.15h-3.45V25H9.5Zm2.65-7.95h3.2c1.3 0 2.15-.7 2.15-1.9s-.85-1.9-2.15-1.9h-3.2v3.8Z" class="pk-logo-p"/>
+                    <path d="M21 11h2.65v6.1L28.6 11h3.2l-5.4 6.5L32 25h-3.3l-5.05-6.25V25H21V11Z" class="pk-logo-k"/>
+                    <circle cx="29.8" cy="7.2" r="1.4" class="pk-logo-dot"/>
+                </svg>
+                <span class="topbar-brand-name">Pradipta</span>
+            </a>
             <span class="topbar-dot" aria-hidden="true"></span>
             <span class="nav-active-section" id="nav-active-section">00 &middot; Intro</span>
             <span class="topbar-depth" id="nav-scroll-depth" aria-hidden="true">00%</span>
@@ -1345,18 +1426,72 @@ ORDER BY latency_s ASC;</code></pre>
         </div>
     </aside>
 
+    <!-- Watch-Grade Vertical Chapter Rail (Desktop >= 1100px) -->
+    <nav class="chapter-rail" id="chapter-rail" aria-label="Section index">
+        <button type="button" class="chapter-tick is-active" data-section="#home" data-label="00 Intro" aria-label="Jump to Intro"><span></span></button>
+        <button type="button" class="chapter-tick" data-section="#projects" data-label="01 Work" aria-label="Jump to Work"><span></span></button>
+        <button type="button" class="chapter-tick" data-section="#about" data-label="02 About" aria-label="Jump to About"><span></span></button>
+        <button type="button" class="chapter-tick" data-section="#experience" data-label="03 Experience" aria-label="Jump to Experience"><span></span></button>
+        <button type="button" class="chapter-tick" data-section="#skills" data-label="04 Skills" aria-label="Jump to Skills"><span></span></button>
+        <button type="button" class="chapter-tick" data-section="#education" data-label="05 Education" aria-label="Jump to Education"><span></span></button>
+        <button type="button" class="chapter-tick" data-section="#certifications" data-label="06 Certs" aria-label="Jump to Certifications"><span></span></button>
+        <button type="button" class="chapter-tick" data-section="#contact" data-label="07 Contact" aria-label="Jump to Contact"><span></span></button>
+    </nav>
+
+    <!-- Editorial Case Study Deep-Dive Modal -->
+    <div class="cs-backdrop" id="case-study-backdrop" hidden>
+        <article class="cs-modal" id="case-study-modal" role="dialog" aria-modal="true" aria-labelledby="cs-title">
+            <header class="cs-head">
+                <div class="cs-head-meta">
+                    <span class="cs-num" id="cs-num">01</span>
+                    <span class="cs-cat" id="cs-cat">Lakehouse &amp; AI</span>
+                    <span class="cs-metric" id="cs-metric">2.85s AI Query</span>
+                </div>
+                <div class="cs-head-actions">
+                    <button type="button" class="cs-nav-btn" id="cs-prev" aria-label="Previous project">&larr;</button>
+                    <button type="button" class="cs-nav-btn" id="cs-next" aria-label="Next project">&rarr;</button>
+                    <button type="button" class="cs-close-btn" id="cs-close" aria-label="Close case study">&times;</button>
+                </div>
+            </header>
+            <div class="cs-body">
+                <div class="cs-media">
+                    <img id="cs-img" src="" alt="" />
+                </div>
+                <div class="cs-info">
+                    <h2 class="cs-title" id="cs-title">DataFjord</h2>
+                    <p class="cs-subtitle" id="cs-subtitle"></p>
+                    <div class="cs-arch" id="cs-arch"></div>
+                    <div class="cs-grid">
+                        <div class="cs-block">
+                            <h4>Challenge</h4>
+                            <p id="cs-challenge"></p>
+                        </div>
+                        <div class="cs-block">
+                            <h4>Engineered Solution</h4>
+                            <p id="cs-solution"></p>
+                        </div>
+                        <div class="cs-block cs-block--full">
+                            <h4>Verified Impact</h4>
+                            <p id="cs-impact"></p>
+                        </div>
+                    </div>
+                    <div class="cs-pills" id="cs-pills"></div>
+                    <div class="cs-links" id="cs-links"></div>
+                </div>
+            </div>
+        </article>
+    </div>
+
     <!-- Custom Cursor -->
     <div class="custom-cursor"><span class="cursor-label">VIEW &nearr;</span></div>
 
     <!-- Isolated DOM Tracking Elements (must be BEFORE scripts) -->
     <img decoding="async" id="cert-hover-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Certificate preview" />
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-    <!-- SplitType.js for advanced typography animations -->
-    <script src="https://unpkg.com/split-type"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
     <!-- Custom JS -->
-    <script src="script.js"></script>
+    <script defer src="script.js"></script>
 </body>
 
 </html>
