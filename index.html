@@ -13,10 +13,13 @@
     <meta name="theme-color" content="#F8F4EC">
     <title>Pradipta Khan | Data Analyst &amp; Data Engineer</title>
 
-    <!-- Pre-load Theme & skip preloader instantly if already seen this session -->
+    <!-- Pre-load Theme, meta theme-color & skip preloader instantly if already seen this session -->
     <script>
         if (localStorage.getItem('theme') !== 'dark') {
             document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+            var _tc = document.querySelector('meta[name="theme-color"]');
+            if (_tc) _tc.setAttribute('content', '#07080C');
         }
         try {
             if (sessionStorage.getItem('pk_intro_seen') === '1') {
@@ -25,12 +28,160 @@
         } catch (e) {}
     </script>
 
+    <!-- Frame-0 Critical Preloader CSS (paints solid Obsidian + live neural seed at 0ms before external CSS/fonts/JS) -->
+    <style id="critical-preloader-css">
+        html:not(.intro-skip):not(.intro-ready),
+        html:not(.intro-skip):not(.intro-ready) body {
+            overflow: hidden !important;
+            background: #05060A !important;
+            margin: 0;
+        }
+        html[data-theme='light']:not(.intro-skip):not(.intro-ready),
+        html[data-theme='light']:not(.intro-skip):not(.intro-ready) body {
+            background: #12100E !important;
+        }
+        html:not(.intro-skip):not(.intro-ready) #main-wrapper {
+            opacity: 0;
+            visibility: hidden;
+        }
+        html.intro-skip #apex-preloader {
+            display: none !important;
+        }
+        #apex-preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: #05060A;
+            opacity: 1;
+            visibility: visible;
+            overflow: hidden;
+            pointer-events: all;
+        }
+        html[data-theme='light'] #apex-preloader {
+            background: #12100E;
+        }
+        #apex-preloader.is-opening,
+        html[data-theme='light'] #apex-preloader.is-opening {
+            background: transparent;
+        }
+        #latent-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        /* Frame-0 living neural seed visible at 0ms before canvas boots */
+        .latent-seed {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: #DEB872;
+            box-shadow: 0 0 24px rgba(222, 184, 114, 0.72), 0 0 56px rgba(222, 184, 114, 0.28);
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+            animation: latent-seed-beat 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        html[data-theme='light'] .latent-seed {
+            background: #CC7A5C;
+            box-shadow: 0 0 24px rgba(204, 122, 92, 0.72), 0 0 56px rgba(204, 122, 92, 0.28);
+        }
+        .latent-seed::before,
+        .latent-seed::after {
+            content: '';
+            position: absolute;
+            inset: -26px;
+            border-radius: 50%;
+            border: 1px solid rgba(222, 184, 114, 0.42);
+            animation: latent-seed-ring 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+        .latent-seed::after {
+            inset: -52px;
+            border-color: rgba(247, 238, 218, 0.18);
+            animation-delay: 0.45s;
+        }
+        html[data-theme='light'] .latent-seed::before {
+            border-color: rgba(204, 122, 92, 0.45);
+        }
+        #apex-preloader.is-canvas-live .latent-seed {
+            opacity: 0;
+        }
+        @keyframes latent-seed-beat {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.85; }
+            50% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; }
+        }
+        @keyframes latent-seed-ring {
+            0% { transform: scale(0.45); opacity: 0.75; }
+            100% { transform: scale(1.55); opacity: 0; }
+        }
+        .latent-center-lockup {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(1.06);
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+        }
+        .latent-hud {
+            position: absolute;
+            left: 50%;
+            bottom: clamp(28px, 6vh, 56px);
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.42rem;
+            pointer-events: none;
+            text-align: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .latent-dim {
+            font-size: 9px;
+            letter-spacing: 0.24em;
+            color: rgba(222, 184, 114, 0.82);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .latent-status {
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            color: rgba(245, 239, 228, 0.88);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .latent-skip {
+            position: absolute;
+            right: clamp(20px, 3vw, 38px);
+            bottom: clamp(18px, 3vw, 32px);
+            border: 1px solid rgba(245, 239, 228, 0.2);
+            background: rgba(12, 14, 22, 0.65);
+            color: rgba(245, 239, 228, 0.68);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 9px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+    </style>
+
     <!-- Google Fonts: Instrument Serif, Manrope, and JetBrains Mono (indices/metrics/timestamps) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200;300;400;500;600&display=swap"
-        rel="stylesheet">
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200;300;400;500;600;800&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all';if(window.__onFontsCssReady)window.__onFontsCssReady();">
+    <noscript>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200;300;400;500;600;800&display=swap"
+            rel="stylesheet">
+    </noscript>
 
     <!-- Core Animation & Scroll Libraries (deferred so first paint & preloader never block) -->
     <script defer src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
@@ -43,65 +194,19 @@
 </head>
 
 <body>
-    <div id="apex-preloader">
-        <!-- Premium Studio Secret: Film Grain Noise Overlay -->
-        <div class="apex-noise"></div>
-
-        <!-- The 4 Architectural Shards that split the screen -->
-        <div class="shard-container">
-            <div class="shard s-1"></div>
-            <div class="shard s-2"></div>
-            <div class="shard s-3"></div>
-            <div class="shard s-4"></div>
+    <!-- Bespoke Preloader: The Latent Space Collapse (3.55s Interactive 3-Act) -->
+    <div id="apex-preloader" role="status" aria-label="Initializing portfolio">
+        <canvas id="latent-canvas" aria-hidden="true"></canvas>
+        <div class="latent-seed" aria-hidden="true"></div>
+        <div class="latent-center-lockup" id="latent-center-lockup" aria-hidden="true">
+            <span class="latent-wordmark">Pradipta Khan</span>
+            <span class="latent-subline">INITIALIZING NEURAL ARCHITECTURE</span>
         </div>
-
-        <!-- The Brutalist Data Center -->
-        <div class="apex-content">
-            <!-- Corner metadata — top left -->
-            <div class="apex-meta apex-meta--tl">
-                <span class="apex-status-dot" aria-hidden="true"></span>
-                <span class="apex-status" id="apex-status">PRADIPTA KHAN</span>
-            </div>
-
-            <!-- Corner metadata — bottom right -->
-            <div class="apex-meta apex-meta--br">
-                <span id="apex-date">DATE</span>
-                <span class="apex-divider">/</span>
-                <span id="apex-time">TIME</span>
-                <span class="apex-divider">/</span>
-                <span id="apex-progress-num" class="apex-progress-num">00%</span>
-            </div>
-
-            <!-- Subtle Studio Aperture Ring -->
-            <div class="apex-aperture-ring" aria-hidden="true"></div>
-
-            <!-- Luxury Studio Greeting -->
-            <div class="apex-greeting">
-                <div class="greet-line small"><span class="g-text">DATA &middot; SYSTEMS &middot; AI</span></div>
-                <div class="greet-line large"><span class="g-text">PK</span></div>
-                <div class="greet-line subtitle"><span class="g-text">HOWRAH, INDIA &middot; 2026</span></div>
-            </div>
-
-            <!-- The central geometric tension line -->
-            <div class="tension-line"></div>
-
-            <!-- Kinetic Typography Wrapper -->
-            <div class="brand-reveal">
-                <div class="char-wrap"><span class="char">P</span></div>
-                <div class="char-wrap"><span class="char">R</span></div>
-                <div class="char-wrap"><span class="char">A</span></div>
-                <div class="char-wrap"><span class="char">D</span></div>
-                <div class="char-wrap"><span class="char">I</span></div>
-                <div class="char-wrap"><span class="char">P</span></div>
-                <div class="char-wrap"><span class="char">T</span></div>
-                <div class="char-wrap"><span class="char">A</span></div>
-            </div>
-
-            <!-- Role Subtitle -->
-            <div class="apex-role-wrap">
-                <p class="apex-role">DATA ANALYST & ENGINEER</p>
-            </div>
+        <div class="latent-hud" aria-hidden="true">
+            <span class="latent-dim" id="latent-dim">[EMBEDDING SPACE // 2048-D]</span>
+            <span class="latent-status" id="latent-status">MOVE CURSOR TO BEND LATENT FIELD</span>
         </div>
+        <button type="button" class="latent-skip" id="latent-skip" aria-label="Skip intro animation">Skip Intro &rarr;</button>
     </div>
 
     <noscript>
@@ -126,6 +231,20 @@
 
     <!-- Unified 60fps Cinematic 3D Scroll World (Three.js r134) -->
     <canvas id="cinema-3d-canvas" aria-hidden="true"></canvas>
+
+    <!-- Desktop Interactive Neural Constellation Trail (0% CPU when idle) -->
+    <canvas id="vip-neural-canvas" aria-hidden="true"></canvas>
+
+    <!-- Quiet Keyboard / Action Feedback Whisper -->
+    <div id="vip-toast" class="vip-toast" role="status" aria-live="polite"></div>
+
+    <!-- X-Ray / Tensor Lens Blueprint Grid & Live Reticle HUD -->
+    <div id="tensor-lens-grid" class="tensor-lens-grid" aria-hidden="true"></div>
+    <div id="tensor-lens-hud" class="tensor-lens-hud" aria-hidden="true">
+        <div class="tlh-row"><span class="tlh-dot"></span><strong>TENSOR LENS</strong><span id="tlh-fps">60 FPS</span></div>
+        <div class="tlh-node" id="tlh-node">SECTION#home</div>
+        <div class="tlh-meta" id="tlh-meta">XY 0,0 &middot; 1440&times;900 &middot; 00%</div>
+    </div>
 
     <!-- Anamorphic Film Frame: Vignette + Animated Micro-Grain + Architectural Perimeter Hairline -->
     <div class="cinema-vignette" aria-hidden="true"></div>
@@ -1156,7 +1275,7 @@
                 <div class="holographic-wrapper">
                     <div class="holographic-terminal" id="holo-terminal">
                         <div class="terminal-content">
-                            <p class="term-header"><span class="status-dot" aria-hidden="true"></span> Howrah, India &middot; <span id="live-ist-time">00:00:00 IST</span></p>
+                            <p class="term-header"><span class="status-dot" aria-hidden="true"></span> Howrah, India &middot; <span id="live-ist-time">00:00:00 IST</span> &middot; <span id="live-fps-readout" class="live-fps-readout">60 FPS</span></p>
                         </div>
                     </div>
                 </div>
@@ -1216,6 +1335,11 @@
         </div>
 
         <div class="topbar-right">
+            <!-- X-Ray / Tensor Lens Toggle Pill -->
+            <button type="button" class="topbar-cmd-btn topbar-lens-btn" id="tensor-lens-btn" aria-label="Toggle X-Ray Tensor Lens architecture overlay" aria-pressed="false" title="X-Ray Tensor Lens (X)">
+                <span>LENS</span>
+            </button>
+
             <!-- Raycast-Style Command Palette Trigger -->
             <button type="button" class="topbar-cmd-btn" id="cmd-palette-btn" aria-label="Open command palette" title="Command Palette (Ctrl+K / Cmd+K)">
                 <span>&#8984;K</span>
@@ -1482,15 +1606,24 @@ ORDER BY latency_s ASC;</code></pre>
         </article>
     </div>
 
-    <!-- Custom Cursor -->
-    <div class="custom-cursor"><span class="cursor-label">VIEW &nearr;</span></div>
+    <!-- Dual-Layer Precision Neural Cursor Instrument (desktop fine pointer only) -->
+    <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+    <div class="custom-cursor" aria-hidden="true"><span class="cursor-label">OPEN CASE</span></div>
 
     <!-- Isolated DOM Tracking Elements (must be BEFORE scripts) -->
-    <img decoding="async" id="cert-hover-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Certificate preview" />
+    <div id="cert-hover-card" class="cert-hover-card" aria-hidden="true">
+        <div class="cert-hover-inner">
+            <div class="cert-hover-mat">
+                <img decoding="async" id="cert-hover-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+            </div>
+            <div class="cert-hover-caption">
+                <span class="cert-hover-issuer" id="cert-hover-issuer"></span>
+                <span class="cert-hover-title" id="cert-hover-title"></span>
+            </div>
+        </div>
+    </div>
 
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-    <!-- Custom JS -->
+    <!-- Custom JS (Three.js & Matter.js load asynchronously after hero reveal so preloader starts immediately) -->
     <script defer src="script.js"></script>
 </body>
 
