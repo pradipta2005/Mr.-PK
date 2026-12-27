@@ -1034,7 +1034,7 @@
 
                     <div class="edu-card-inner">
                         <div class="edu-card-meta">
-                            <span class="edu-card-tag">Undergraduate</span>
+                            <span class="edu-card-tag">Graduate &middot; Jul 2026</span>
                             <span class="edu-card-year">2022 – 2026</span>
                         </div>
                         <h3 class="edu-card-title">B.Tech in Computer<br>Science Engineering<br><em>(Data Science)</em>
@@ -1422,7 +1422,22 @@
             <!-- Context-Aware Section Strip -->
             <div class="pk-context-strip" id="pk-context-strip">
                 <span class="pk-context-label">Viewing: <strong id="pk-context-section">00 &middot; Intro</strong></span>
-                <button type="button" class="pk-context-ask" id="pk-context-ask">Ask about this section &rarr;</button>
+                <div class="pk-context-right">
+                    <button type="button" class="pk-lang-pill" id="pk-lang-pill" title="Click to switch reply language (Auto detects automatically)" aria-label="Language mode: Auto">AUTO &middot; EN</button>
+                    <button type="button" class="pk-tts-btn" id="pk-tts-btn" aria-pressed="false" title="Voice replies OFF — click to enable" aria-label="Voice replies off. Click to enable">
+                        <svg class="tts-icon tts-icon--off" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+                            <line x1="22" y1="9" x2="16" y2="15"/>
+                            <line x1="16" y1="9" x2="22" y2="15"/>
+                        </svg>
+                        <svg class="tts-icon tts-icon--on" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="pk-context-ask" id="pk-context-ask">Ask section &rarr;</button>
+                </div>
             </div>
 
             <!-- Main Workspace (1-col docked, 2-col in Fullscreen Studio Mode) -->
@@ -1452,8 +1467,30 @@
                         <button type="button" class="pk-chip" data-q="How can I hire Pradipta?">How can I hire Pradipta?</button>
                     </div>
 
+                    <!-- Wispr Flow Live Voice Dictation Waveform Bar -->
+                    <div class="pk-voice-bar" id="pk-voice-bar" hidden aria-live="polite">
+                        <div class="pk-wf-bars" aria-hidden="true">
+                            <i></i><i></i><i></i><i></i><i></i>
+                        </div>
+                        <span class="pk-voice-status" id="pk-voice-status">Listening&hellip; speak naturally</span>
+                        <div class="pk-voice-langs" role="group" aria-label="Voice recognition language">
+                            <button type="button" class="pk-vlang-btn is-active" data-vlang="en-IN">EN</button>
+                            <button type="button" class="pk-vlang-btn" data-vlang="hi-IN">HI</button>
+                            <button type="button" class="pk-vlang-btn" data-vlang="bn-IN">BN</button>
+                        </div>
+                        <button type="button" class="pk-voice-cancel" id="pk-voice-cancel" aria-label="Cancel voice input">&times;</button>
+                    </div>
+
                     <form class="pk-composer" id="pk-composer" autocomplete="off">
-                        <input type="text" class="pk-input" id="pk-input" placeholder="Ask PK anything&hellip; (English, Hinglish, Banglish)" aria-label="Ask PK anything" />
+                        <input type="text" class="pk-input" id="pk-input" placeholder="Ask or speak&hellip; (EN, &#x0939;&#x093F;&#x0902;&#x0926;&#x0940;, &#x09AC;&#x09BE;&#x0982;&#x09B2;&#x09BE;, Hinglish, Banglish)" aria-label="Ask PK anything" />
+                        <button type="button" class="pk-mic-btn" id="pk-mic-btn" aria-pressed="false" aria-label="Speak query with Wispr Flow voice input" title="Voice input (Wispr Flow)">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                                <path d="M5 10a7 7 0 0 0 14 0"/>
+                                <line x1="12" y1="17" x2="12" y2="21"/>
+                                <line x1="8" y1="21" x2="16" y2="21"/>
+                            </svg>
+                        </button>
                         <button type="submit" class="pk-send-btn" id="pk-send-btn" aria-label="Send message">&uarr;</button>
                     </form>
                 </div>
@@ -1579,7 +1616,7 @@ ORDER BY latency_s ASC;</code></pre>
             </header>
             <div class="cs-body">
                 <div class="cs-media">
-                    <img id="cs-img" src="" alt="" />
+                    <img id="cs-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="" />
                 </div>
                 <div class="cs-info">
                     <h2 class="cs-title" id="cs-title">DataFjord</h2>

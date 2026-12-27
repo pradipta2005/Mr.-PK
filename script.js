@@ -276,6 +276,24 @@ window.__jumpToProject = function (idx) {
     target.classList.add('vf-highlight');
     setTimeout(() => target.classList.remove('vf-highlight'), 2800);
 
+    // Immediately reflect active dot, counter, title & stage lighting on jump
+    const dots = document.querySelectorAll('#projects-reel-dots .reel-dot');
+    for (let i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle('is-active', i === idx);
+    }
+    const reelCurrent = document.getElementById('reel-current');
+    if (reelCurrent) reelCurrent.textContent = String(idx + 1).padStart(2, '0');
+    const reelActiveName = document.getElementById('reel-active-name');
+    if (reelActiveName) {
+        const title = target.querySelector('.massive-title')?.textContent?.trim()?.toUpperCase() || '';
+        reelActiveName.textContent = `${String(idx + 1).padStart(2, '0')} \u00B7 ${title}`;
+    }
+    const accent = target.getAttribute('data-accent');
+    if (wrapperEl && accent) {
+        wrapperEl.style.setProperty('--project-ambient', accent);
+        wrapperEl.style.setProperty('--stage-accent', accent);
+    }
+
     const trackEl = document.querySelector('.projects-track');
     if (wrapperEl && trackEl && window.innerWidth > 768) {
         const totalScroll = Math.max(0, trackEl.scrollWidth - window.innerWidth);
@@ -597,19 +615,19 @@ function initHeroParticleWordmark() {
         return isLight
             ? {
                 isLight: true,
-                textPrimary: '#1F1C1A',
-                textAccent: '#B56B50',
-                silhouetteAlpha: 0.10,
-                // Sculpted deep espresso-bronze + subtle burnished copper highlights
-                stops: ['#1F1C1A', '#1F1C1A', '#1F1C1A', '#1F1C1A', '#B56B50', '#B56B50']
+                textPrimary: '#1A1715',
+                textAccent: '#C87A59',
+                silhouetteAlpha: 0.08,
+                // Smooth 6-step espresso obsidian → burnished terracotta-bronze gradient
+                stops: ['#1A1715', '#2B231E', '#4A3429', '#754533', '#9C543A', '#B86A4D']
             }
             : {
                 isLight: false,
-                textPrimary: '#F7EBD0',
-                textAccent: '#D4AF6A',
-                silhouetteAlpha: 0.14,
-                // Soft liquid champagne-gold
-                stops: ['#F7EBD0', '#F7EBD0', '#D4AF6A', '#D4AF6A', '#D4AF6A', '#A68246']
+                textPrimary: '#F7EFE0',
+                textAccent: '#FFF6E3',
+                silhouetteAlpha: 0.12,
+                // Smooth 6-step antique bronze → champagne platinum gradient
+                stops: ['#9B783E', '#BA9250', '#CFA75E', '#E2C17F', '#EFE0BC', '#F7EFE0']
             };
     }
     let palette = getPalette();
@@ -631,6 +649,18 @@ function initHeroParticleWordmark() {
         return false;
     }
 
+    function measureWordCy() {
+        const spacerEl = document.querySelector('.hero-wordmark-spacer');
+        if (spacerEl && heroSectionEl) {
+            const hr = heroSectionEl.getBoundingClientRect();
+            const sr = spacerEl.getBoundingClientRect();
+            if (sr.height > 20 && hr.height > 20) {
+                return { cy: (sr.top - hr.top) + sr.height * 0.5, spacerH: sr.height };
+            }
+        }
+        return { cy: h * 0.44, spacerH: Math.min(h * 0.28, 250) };
+    }
+
     function buildWordmarkParticles() {
         particles = [];
         builtWithManrope = hasManropeLoaded();
@@ -642,23 +672,18 @@ function initHeroParticleWordmark() {
         const octx = off.getContext('2d');
         if (!octx) return;
 
-        let fontSize = Math.max(46, Math.min(w * 0.21, h * 0.36, 305));
+        // Align wordmark vertically to .hero-wordmark-spacer and clamp glyph height so it NEVER overlaps the tagline
+        const metrics = measureWordCy();
+        wordCy = metrics.cy;
+        const maxFontBySpacer = Math.max(46, metrics.spacerH * 1.18);
+
+        let fontSize = Math.max(46, Math.min(w * 0.21, h * 0.34, maxFontBySpacer, 295));
         octx.font = `800 ${fontSize}px Manrope, -apple-system, BlinkMacSystemFont, sans-serif`;
         const measured = octx.measureText(word).width || 1;
-        fontSize = Math.max(42, Math.min(fontSize * (targetWidth / measured), h * 0.38, 325));
+        fontSize = Math.max(42, Math.min(fontSize * (targetWidth / measured), maxFontBySpacer, 305));
         wordFontStr = `800 ${fontSize}px Manrope, -apple-system, BlinkMacSystemFont, sans-serif`;
 
-        // Align wordmark vertically to .hero-wordmark-spacer without scanning empty sky/floor rows
-        const spacerEl = document.querySelector('.hero-wordmark-spacer');
-        if (spacerEl && heroSectionEl) {
-            const hr = heroSectionEl.getBoundingClientRect();
-            const sr = spacerEl.getBoundingClientRect();
-            wordCy = (sr.height > 0 && hr.height > 0) ? ((sr.top - hr.top) + sr.height * 0.5) : (h * 0.46);
-        } else {
-            wordCy = h * 0.46;
-        }
-
-        const scale = 0.5;
+        const scale = 0.75;
         const bandH = Math.min(h, Math.ceil(fontSize * 1.35));
         const bandTop = Math.max(0, Math.floor(wordCy - bandH * 0.5));
         off.width = Math.max(1, Math.floor(w * scale));
@@ -672,34 +697,87 @@ function initHeroParticleWordmark() {
         octx.fillText(word, w / 2, wordCy - bandTop);
 
         const data = octx.getImageData(0, 0, off.width, off.height).data;
-        const step = 2; // 2px on 0.5x canvas == 4px CSS grid (85% fewer pixels than full-screen getImageData)
-        const maxParticles = isSmallScreen ? 1000 : 1550;
-        const rawEstimate = [];
-        for (let y = 0; y < off.height; y += step) {
-            const worldY = bandTop + y / scale;
-            const rowOff = y * off.width;
-            for (let x = 0; x < off.width; x += step) {
-                if (data[(rowOff + x) * 4 + 3] > 140) {
-                    rawEstimate.push({ x: x / scale, y: worldY });
+        const ow = off.width;
+        const oh = off.height;
+
+        // Find exact ink bounding box for gradient normalization
+        let minX = w, maxX = 0, minY = bandTop + bandH, maxY = bandTop;
+        for (let py = 0; py < oh; py += 2) {
+            const rowOff = py * ow;
+            const wy = bandTop + py / scale;
+            for (let px = 0; px < ow; px += 2) {
+                if (data[(rowOff + px) * 4 + 3] > 115) {
+                    const wx = px / scale;
+                    if (wx < minX) minX = wx;
+                    if (wx > maxX) maxX = wx;
+                    if (wy < minY) minY = wy;
+                    if (wy > maxY) maxY = wy;
                 }
             }
         }
 
-        const stride = rawEstimate.length > maxParticles ? Math.ceil(rawEstimate.length / maxParticles) : 1;
+        // Dynamic hexagonal-packed bubble lattice: guaranteed uniform, plush, zero-bald-spot coverage
+        const targetCount = isSmallScreen ? 1900 : 3750;
+        const rawPitch = isSmallScreen ? 3.8 : 4.85;
+        let pitch = rawPitch;
+        const sampleAlpha = (wx, wy) => {
+            const ox = Math.round(wx * scale);
+            const oy = Math.round((wy - bandTop) * scale);
+            if (ox < 0 || ox >= ow || oy < 0 || oy >= oh) return 0;
+            return data[(oy * ow + ox) * 4 + 3];
+        };
+
+        // Measure ink fill area quickly to tune pitch cleanly around targetCount
+        const probePts = [];
+        for (let pass = 0; pass < 2; pass++) {
+            probePts.length = 0;
+            const rowStep = pitch * 0.866; // sqrt(3)/2 true equilateral hex packing
+            let rowIdx = 0;
+            for (let wy = minY; wy <= maxY; wy += rowStep) {
+                const offsetX = (rowIdx & 1) ? pitch * 0.5 : 0;
+                for (let wx = minX + offsetX; wx <= maxX; wx += pitch) {
+                    const a = sampleAlpha(wx, wy);
+                    if (a > 105) {
+                        probePts.push({ x: wx, y: wy, edge: a < 225 });
+                    }
+                }
+                rowIdx++;
+            }
+            if (pass === 0 && probePts.length > 0) {
+                const ratio = Math.sqrt(probePts.length / targetCount);
+                // Keep bubbles sleek and lush without letting letters bloat or thin out
+                pitch = Math.max(isSmallScreen ? 2.6 : 3.2, Math.min(isSmallScreen ? 5.2 : 6.4, pitch * ratio));
+            }
+        }
+
+        const spanX = Math.max(1, maxX - minX);
+        const spanY = Math.max(1, maxY - minY);
+        const baseRadius = pitch * (isSmallScreen ? 0.44 : 0.455); // dense, tactile micro-bubble silhouette
         const cx = w / 2;
         const maxRad = Math.min(w, h) * 0.46;
         const snapHome = prefersReduced || formationDone || heroParticlesAnimated;
 
-        for (let i = 0; i < rawEstimate.length; i += stride) {
-            const pt = rawEstimate[i];
+        for (let n = 0; n < probePts.length; n++) {
+            const pt = probePts[n];
             const theta = Math.random() * Math.PI * 2;
             const rad = (0.35 + Math.random() * 0.72) * maxRad;
             const sx = cx + Math.cos(theta) * rad;
             const sy = wordCy + Math.sin(theta) * rad * 0.65;
             const swirlAngle = (Math.random() < 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.9);
-            // Soft organic jitter (±0.35px) for dense, sculptural metallic dust
-            const jx = pt.x + (Math.random() - 0.5) * 0.7;
-            const jy = pt.y + (Math.random() - 0.5) * 0.7;
+
+            // Whisper-light organic jitter (±0.22px) keeps hex packing lush & sculptural, never mechanical
+            const jx = pt.x + (Math.random() - 0.5) * 0.44;
+            const jy = pt.y + (Math.random() - 0.5) * 0.44;
+
+            // Smooth diagonal tonal gradient across the wordmark (zero confetti noise)
+            const normX = (jx - minX) / spanX;
+            const normY = (jy - minY) / spanY;
+            const gradT = Math.max(0, Math.min(1, normX * 0.78 + (1 - normY) * 0.22 + (Math.random() - 0.5) * 0.14));
+            const shadeIdx = Math.min(5, Math.floor(gradT * 6));
+
+            // Slightly finer bubbles along anti-aliased contours for razor-crisp letter edges
+            const rJitter = (Math.random() - 0.5) * (baseRadius * 0.18);
+            const dotRadius = Math.max(0.95, baseRadius * (pt.edge ? 0.86 : 1.0) + rJitter);
 
             particles.push({
                 x: snapHome ? jx : sx,
@@ -708,17 +786,16 @@ function initHeroParticleWordmark() {
                 sy,
                 hx: jx,
                 hy: jy,
-                phaseX: jx / Math.max(1, w),
+                phaseX: normX,
                 swirlAngle,
                 vx: 0,
                 vy: 0,
-                // Richer sculptural radii
-                radius: (isSmallScreen ? 1.4 : 1.55) + Math.random() * 1.45,
-                shadeIdx: Math.floor(Math.random() * 6),
-                twinkle: Math.random() < 0.20,
+                radius: dotRadius,
+                shadeIdx,
+                twinkle: Math.random() < 0.18,
                 twinklePhase: Math.random() * Math.PI * 2,
-                twinkleSpeed: 0.0011 + Math.random() * 0.0011,
-                accent: Math.random() < 0.16
+                twinkleSpeed: 0.001 + Math.random() * 0.0009,
+                accent: false
             });
         }
     }
@@ -750,7 +827,40 @@ function initHeroParticleWordmark() {
             return;
         }
 
-        // Pure crisp sculptural particles (zero doubled static text ghost silhouette)
+        const cx = w / 2;
+        const cy = wordCy;
+
+        // 0. Atmospheric Ambient Depth Halo behind PRADIPTA
+        ctx.save();
+        ctx.translate(cx, wordCy);
+        ctx.scale(1, 0.34);
+        const haloR = Math.min(w * 0.46, 620);
+        const halo = ctx.createRadialGradient(0, 0, haloR * 0.08, 0, 0, haloR);
+        if (palette.isLight) {
+            halo.addColorStop(0, 'rgba(184, 106, 77, 0.075)');
+            halo.addColorStop(0.55, 'rgba(156, 84, 58, 0.028)');
+            halo.addColorStop(1, 'rgba(156, 84, 58, 0)');
+        } else {
+            halo.addColorStop(0, 'rgba(212, 175, 106, 0.11)');
+            halo.addColorStop(0.5, 'rgba(186, 146, 80, 0.04)');
+            halo.addColorStop(1, 'rgba(186, 146, 80, 0)');
+        }
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 0.5. Micro-Engraved Architectural Blueprint Contour (revealed cleanly when beads part under cursor/shockwave)
+        ctx.save();
+        ctx.font = wordFontStr;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = palette.isLight ? 0.75 : 0.65;
+        ctx.strokeStyle = palette.isLight ? 'rgba(92, 56, 42, 0.11)' : 'rgba(226, 193, 127, 0.12)';
+        ctx.strokeText('PRADIPTA', cx, wordCy);
+        ctx.restore();
+
         // 1. Single-run formation swirl progress (0 -> 1)
         let forming = false;
         let easeT = 1;
@@ -765,12 +875,12 @@ function initHeroParticleWordmark() {
             }
         }
 
-        // 3. Dense Sculptural Particles + Playful Magnetic Vortex Swirl
+        // 3. Dense Pavé Beads + Magnetic Vortex Swirl + Jeweler's Loupe Spotlight
         const r = pointer.radius * (rippleScale > 1 ? 1.28 : 1);
         const rSq = r * r;
-        const cx = w / 2;
-        const cy = wordCy;
-        const waveTime = nowMs * 0.0016 * waveSpeed;
+        const glowR = pointer.radius * 1.7;
+        const glowRSq = glowR * glowR;
+        const waveTime = nowMs * 0.0012 * waveSpeed;
         const damp = Math.pow(0.86, dt);
 
         // Update active click elastic shockwaves
@@ -786,17 +896,20 @@ function initHeroParticleWordmark() {
             ctx.beginPath();
             ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
             ctx.strokeStyle = palette.textAccent;
-            ctx.globalAlpha = sw.life * 0.28;
-            ctx.lineWidth = 1.4;
+            ctx.globalAlpha = sw.life * 0.30;
+            ctx.lineWidth = 1.3;
             ctx.stroke();
             ctx.restore();
         }
 
-        // Batched Particle Draw: group into 7 color buckets (7 draw calls instead of 1,850+ -> 12x faster!)
-        const buckets = [[], [], [], [], [], [], []]; // 0..5 = stops, 6 = accent
+        // Batched Particle Draw: 7 color buckets + 1 single specular 3D catchlight batch + rare diamond star glints
+        const buckets = [[], [], [], [], [], [], []]; // 0..5 = stops, 6 = highlight/accent
+        const catchlights = []; // [x, y, r, ...] for convex 3D cabochon pearl sheen
+        const starGlints = [];  // [x, y, size, alpha, ...] for rare quiet-luxury 4-point sparkles
 
         for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
+            let pointerGlow = 0;
 
             if (forming) {
                 const lx = p.sx + (p.hx - p.sx) * easeT;
@@ -815,14 +928,17 @@ function initHeroParticleWordmark() {
                     const dx = p.x - pointer.x;
                     const dy = p.y - pointer.y;
                     const dSq = dx * dx + dy * dy;
-                    if (dSq < rSq && dSq > 0.01) {
+                    if (dSq < glowRSq) {
                         const d = Math.sqrt(dSq);
-                        const falloff = (r - d) / r;
-                        const force = falloff * falloff * rippleScale * dt;
-                        const nx = dx / d;
-                        const ny = dy / d;
-                        p.vx += (nx * force * 4.8) + (-ny * force * 2.65);
-                        p.vy += (ny * force * 4.8) + (nx * force * 2.65);
+                        pointerGlow = Math.pow(1 - d / glowR, 1.8);
+                        if (dSq < rSq && d > 0.01) {
+                            const falloff = (r - d) / r;
+                            const force = falloff * falloff * rippleScale * dt;
+                            const nx = dx / d;
+                            const ny = dy / d;
+                            p.vx += (nx * force * 4.8) + (-ny * force * 2.65);
+                            p.vy += (ny * force * 4.8) + (nx * force * 2.65);
+                        }
                     }
                 }
                 if (!prefersReduced && shockwaves.length > 0) {
@@ -846,17 +962,33 @@ function initHeroParticleWordmark() {
                 p.y += p.vy * dt;
             }
 
-            const wave = prefersReduced ? 0 : Math.sin(p.phaseX * 7.5 - waveTime);
-            const sheen = (!prefersReduced && wave > 0.55) ? (wave - 0.55) * 0.85 : 0;
+            const wave = prefersReduced ? 0 : Math.sin(p.phaseX * 4.2 - waveTime);
+            const sheen = (!prefersReduced && wave > 0.55) ? Math.pow((wave - 0.55) / 0.45, 1.4) : 0;
+            const totalLight = Math.min(1, sheen + pointerGlow * 0.9);
             const dispSq = (p.x - p.hx) * (p.x - p.hx) + (p.y - p.hy) * (p.y - p.hy);
             const dispNorm = (!forming && dispSq > 8) ? Math.min(1, Math.sqrt(dispSq) / 42) : 0;
-            const dotR = (p.radius + sheen * 0.22) * (1 + dispNorm * 0.45);
+            const dotR = (p.radius + totalLight * 0.20) * (1 + dispNorm * 0.36);
             const isDisplaced = !forming && dispSq > 10;
-            const bIdx = (isDisplaced || (!palette.isLight && sheen > 0.28)) ? 6 : p.shadeIdx;
+            const lift = totalLight > 0 ? Math.min(6, p.shadeIdx + Math.round(totalLight * 2.5)) : p.shadeIdx;
+            const bIdx = isDisplaced ? 6 : lift;
             buckets[bIdx].push(p.x, p.y, dotR);
+
+            // Add crisp 3D upper-left cabochon specular catchlight on lit/twinkling beads
+            if (totalLight > 0.18 || (p.twinkle && (i & 3) === 0)) {
+                catchlights.push(p.x - dotR * 0.27, p.y - dotR * 0.27, Math.max(0.45, dotR * (0.24 + totalLight * 0.10)));
+            }
+
+            // Quiet-luxury micro-diamond 4-point star glint (very rare, slow organic breath)
+            if (!prefersReduced && !forming && p.twinkle && (i % 73 === 0)) {
+                const sWave = Math.sin(nowMs * p.twinkleSpeed * 1.45 + p.twinklePhase);
+                if (sWave > 0.90) {
+                    const gAlpha = (sWave - 0.90) / 0.10;
+                    starGlints.push(p.x, p.y, dotR * (2.6 + gAlpha * 2.2), gAlpha);
+                }
+            }
         }
 
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = 0.95;
         for (let b = 0; b < 7; b++) {
             const arr = buckets[b];
             if (arr.length === 0) continue;
@@ -871,19 +1003,65 @@ function initHeroParticleWordmark() {
             }
             ctx.fill();
         }
+
+        // Single batched 3D cabochon specular glint pass (turns flat dots into jewel beads)
+        if (catchlights.length > 0) {
+            ctx.globalAlpha = palette.isLight ? 0.34 : 0.42;
+            ctx.fillStyle = palette.isLight ? '#FFF4EA' : '#FFFBF2';
+            ctx.beginPath();
+            for (let k = 0; k < catchlights.length; k += 3) {
+                const gx = catchlights[k];
+                const gy = catchlights[k + 1];
+                const gr = catchlights[k + 2];
+                ctx.moveTo(gx + gr, gy);
+                ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+            }
+            ctx.fill();
+        }
+
+        // Rare quiet-luxury 4-point diamond starbursts
+        if (starGlints.length > 0) {
+            ctx.strokeStyle = palette.isLight ? '#D49370' : '#FFF8EA';
+            ctx.lineWidth = 0.95;
+            ctx.lineCap = 'round';
+            for (let k = 0; k < starGlints.length; k += 4) {
+                const sx = starGlints[k];
+                const sy = starGlints[k + 1];
+                const ss = starGlints[k + 2];
+                const sa = starGlints[k + 3];
+                ctx.globalAlpha = sa * (palette.isLight ? 0.72 : 0.90);
+                ctx.beginPath();
+                ctx.moveTo(sx - ss, sy);
+                ctx.lineTo(sx + ss, sy);
+                ctx.moveTo(sx, sy - ss);
+                ctx.lineTo(sx, sy + ss);
+                ctx.stroke();
+            }
+        }
         ctx.globalAlpha = 1;
 
         rafId = prefersReduced ? null : requestAnimationFrame(renderFrame);
     }
 
+    function syncWordmarkAlignment() {
+        const next = measureWordCy();
+        if (Math.abs(next.cy - wordCy) > 2 || !particles.length) {
+            buildWordmarkParticles();
+            if (isHeroVisible && (heroParticlesAnimated || prefersReduced) && !rafId) {
+                renderFrame();
+            }
+        }
+    }
+
     // Strict single-run entrance hook (fires ONCE when preloader clears or on intro-skip)
     window.__restartHeroSwirl = () => {
         if (heroParticlesAnimated) return;
+        // Re-measure live spacer position BEFORE setting heroParticlesAnimated so swirl still runs
+        buildWordmarkParticles();
         heroParticlesAnimated = true;
         if (prefersReduced) {
             formationDone = true;
             formationActive = false;
-            buildWordmarkParticles();
             if (isHeroVisible) renderFrame();
             return;
         }
@@ -947,7 +1125,7 @@ function initHeroParticleWordmark() {
         resizeTimer = setTimeout(resizeCanvas, 120);
     });
 
-    // Rebuild particles once Manrope 800 actually finishes loading (including non-blocking CSS onload)
+    // Rebuild particles once Manrope 800 actually finishes loading OR if spacer shifted after fonts settled
     const ensureManropeSync = () => {
         if (!document.fonts) return;
         document.fonts.load('800 64px Manrope').then(() => {
@@ -956,10 +1134,25 @@ function initHeroParticleWordmark() {
                 if (isHeroVisible && (heroParticlesAnimated || prefersReduced) && !rafId) {
                     renderFrame();
                 }
+            } else {
+                syncWordmarkAlignment();
             }
         }).catch(() => {});
     };
     window.__onFontsCssReady = ensureManropeSync;
+    window.addEventListener('load', () => {
+        setTimeout(syncWordmarkAlignment, 80);
+    }, { once: true });
+    // Watch hero layout changes (e.g. font swap, hint/tour dismissal, viewport chrome resize)
+    if (typeof ResizeObserver !== 'undefined') {
+        const spacerWatch = document.querySelector('.hero-wordmark-spacer');
+        if (spacerWatch) {
+            new ResizeObserver(() => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(syncWordmarkAlignment, 90);
+            }).observe(spacerWatch);
+        }
+    }
     if (document.fonts) {
         if (document.fonts.ready) document.fonts.ready.then(ensureManropeSync);
         document.fonts.addEventListener?.('loadingdone', ensureManropeSync);
@@ -1136,7 +1329,7 @@ if (track && wrapper) {
         const reelCurrent = document.getElementById('reel-current');
         const reelActiveName = document.getElementById('reel-active-name');
         const cardList = Array.from(document.querySelectorAll('.project-card'));
-        const dotBtns = Array.from(document.querySelectorAll('#projects-reel-dots .reel-dot'));
+        let dotBtns = Array.from(document.querySelectorAll('#projects-reel-dots .reel-dot'));
         const cardTitles = cardList.map(c => c.querySelector('.massive-title')?.textContent?.trim()?.toUpperCase() || '');
         const cardAccents = cardList.map(c => c.getAttribute('data-accent') || '');
         const total = cardList.length || 13;
@@ -1147,11 +1340,16 @@ if (track && wrapper) {
             lastActiveIdx = idx;
             if (reelCurrent) reelCurrent.textContent = String(idx).padStart(2, '0');
             if (reelActiveName) reelActiveName.textContent = `${String(idx).padStart(2, '0')} \u00B7 ${cardTitles[idx - 1] || ''}`;
+            // Re-query lazily if reel dots were built after ScrollTrigger initialization
+            if (!dotBtns.length || !dotBtns[0].isConnected) {
+                dotBtns = Array.from(document.querySelectorAll('#projects-reel-dots .reel-dot'));
+            }
             for (let i = 0; i < dotBtns.length; i++) {
                 dotBtns[i].classList.toggle('is-active', i === idx - 1);
             }
             if (cardAccents[idx - 1]) {
                 wrapper.style.setProperty('--project-ambient', cardAccents[idx - 1]);
+                wrapper.style.setProperty('--stage-accent', cardAccents[idx - 1]);
             }
         };
         syncActiveProjectCard(1);
@@ -1666,8 +1864,13 @@ if (aboutText) {
             }
         }
 
+        let portraitRect = null;
+        let tiltMoveRaf = 0;
+        let tiltMx = 0, tiltMy = 0;
+
         portraitWrapper.addEventListener('mouseenter', () => {
             isHovering = true;
+            portraitRect = portraitWrapper.getBoundingClientRect();
             targetDisp = 14;
             portrait.style.filter = 'url(#about-liquid) grayscale(0%)';
             cancelAnimationFrame(hoverRafId);
@@ -1675,20 +1878,28 @@ if (aboutText) {
         });
 
         portraitWrapper.addEventListener('mousemove', (e) => {
-            const rect = portraitWrapper.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
+            tiltMx = e.clientX;
+            tiltMy = e.clientY;
+            if (tiltMoveRaf) return;
+            tiltMoveRaf = requestAnimationFrame(() => {
+                tiltMoveRaf = 0;
+                const rect = portraitRect || (portraitRect = portraitWrapper.getBoundingClientRect());
+                if (!rect.width || !rect.height) return;
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
 
-            const nx = (e.clientX - cx) / (rect.width / 2);
-            const ny = (e.clientY - cy) / (rect.height / 2);
+                const nx = (tiltMx - cx) / (rect.width / 2);
+                const ny = (tiltMy - cy) / (rect.height / 2);
 
-            targetRotX = -ny * 5;
-            targetRotY = nx * 5;
-            targetDisp = 14 + Math.abs(nx * ny) * 5;
+                targetRotX = -ny * 5;
+                targetRotY = nx * 5;
+                targetDisp = 14 + Math.abs(nx * ny) * 5;
+            });
         }, { passive: true });
 
         portraitWrapper.addEventListener('mouseleave', () => {
             isHovering = false;
+            portraitRect = null;
             targetRotX = 0;
             targetRotY = 0;
             targetDisp = 0;
@@ -1750,8 +1961,8 @@ if (cursor && supportsFinePointer) {
     }, { passive: true });
 }
 
-// Attach smart hover listeners to interactables (topbar icons use subtle scale-down)
-const topbarControls = document.querySelectorAll('.editorial-topbar button, .editorial-topbar a');
+// Attach smart hover listeners to interactables (topbar & compact drawer icons use subtle scale-down)
+const topbarControls = document.querySelectorAll('.editorial-topbar button, .editorial-topbar a, .pk-tts-btn, .pk-lang-pill, .pk-head-btn, .pk-mic-btn');
 topbarControls.forEach(el => {
     el.addEventListener('mouseenter', () => {
         cursor?.classList.remove('hovered', 'cursor-view');
@@ -1762,7 +1973,7 @@ topbarControls.forEach(el => {
     });
 });
 
-const interactables = document.querySelectorAll('a:not(.editorial-topbar a), button:not(.editorial-topbar button), .scroll-indicator');
+const interactables = document.querySelectorAll('a:not(.editorial-topbar a):not(.pk-drawer a), button:not(.editorial-topbar button):not(.pk-tts-btn):not(.pk-lang-pill):not(.pk-head-btn):not(.pk-mic-btn), .scroll-indicator');
 interactables.forEach(el => {
     el.addEventListener('mouseenter', () => {
         cursor?.classList.remove('cursor-view', 'is-subtle');
@@ -2440,17 +2651,18 @@ window.__initSkillsPhysics = function initSkillsPhysics() {
         });
     }
 
-    // Pause physics Runner + DOM sync when #skills is off-screen
+    // Pause physics Runner + DOM sync when #skills is off-screen or tab is hidden
     const runner = Runner.create();
     let isSkillsVisible = false;
     let skillsRafId = null;
 
     function updateDOM() {
-        if (!isSkillsVisible) {
+        if (!isSkillsVisible || document.hidden) {
             skillsRafId = null;
             return;
         }
-        domBodies.forEach(b => {
+        for (let i = 0; i < domBodies.length; i++) {
+            const b = domBodies[i];
             const pad = b.radius + 2;
             if (
                 b.body.position.x < pad || b.body.position.x > width - pad ||
@@ -2460,41 +2672,46 @@ window.__initSkillsPhysics = function initSkillsPhysics() {
                 Body.setPosition(b.body, c);
             }
             b.el.style.transform = `translate3d(${(b.body.position.x - b.radius).toFixed(1)}px, ${(b.body.position.y - b.radius).toFixed(1)}px, 0) rotate(${b.body.angle.toFixed(3)}rad)`;
-        });
+        }
         skillsRafId = requestAnimationFrame(updateDOM);
     }
+
+    const syncSkillsRunner = () => {
+        if (isSkillsVisible && !document.hidden) {
+            Runner.run(runner, engine);
+            if (!skillsRafId) updateDOM();
+        } else {
+            Runner.stop(runner);
+            if (skillsRafId) {
+                cancelAnimationFrame(skillsRafId);
+                skillsRafId = null;
+            }
+        }
+    };
 
     const skillsSectionEl = document.getElementById('skills') || physicsContainer;
     if (typeof IntersectionObserver !== 'undefined') {
         new IntersectionObserver((entries) => {
             isSkillsVisible = entries[0].isIntersecting;
-            if (isSkillsVisible) {
-                Runner.run(runner, engine);
-                if (!skillsRafId) updateDOM();
-            } else {
-                Runner.stop(runner);
-                if (skillsRafId) {
-                    cancelAnimationFrame(skillsRafId);
-                    skillsRafId = null;
-                }
-            }
+            syncSkillsRunner();
         }, { threshold: 0.01 }).observe(skillsSectionEl);
     } else {
         isSkillsVisible = true;
-        Runner.run(runner, engine);
-        updateDOM();
+        syncSkillsRunner();
     }
+    document.addEventListener('visibilitychange', syncSkillsRunner);
 
     setInterval(() => {
-        if (!isSkillsVisible) return;
-        domBodies.forEach(b => {
+        if (!isSkillsVisible || document.hidden) return;
+        for (let i = 0; i < domBodies.length; i++) {
+            const b = domBodies[i];
             if (b.body.speed < 0.45) {
                 Body.applyForce(b.body, b.body.position, {
                     x: (Math.random() - 0.5) * 0.004,
                     y: (Math.random() - 0.5) * 0.004
                 });
             }
-        });
+        }
     }, 1100);
 };
 if (typeof Matter !== 'undefined') window.__initSkillsPhysics();
@@ -2807,10 +3024,23 @@ window.__initGlobe = function initGlobe() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isGlobeVisible = false;
     let globeRafId = null;
+    let globeRect = null;
+    let globeRectDirty = true;
+    let lastGlobeFrame = 0;
+
+    const getGlobeRect = () => {
+        if (globeRectDirty || !globeRect) {
+            globeRect = renderer.domElement.getBoundingClientRect();
+            globeRectDirty = false;
+        }
+        return globeRect;
+    };
+    window.addEventListener('resize', () => { globeRectDirty = true; }, { passive: true });
+    window.addEventListener('scroll', () => { if (isGlobeVisible) globeRectDirty = true; }, { passive: true });
 
     window.addEventListener('mousemove', (e) => {
         if (!isGlobeVisible || prefersReducedMotion) return;
-        const rect = renderer.domElement.getBoundingClientRect();
+        const rect = getGlobeRect();
         if (rect.width === 0 || rect.height === 0) return;
         // NDC relative to canvas
         mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -2841,6 +3071,9 @@ window.__initGlobe = function initGlobe() {
         } else {
             globeRafId = null;
         }
+        const now = performance.now();
+        if (window.innerWidth < 768 && (now - lastGlobeFrame) < 32) return;
+        lastGlobeFrame = now;
         const t = clock.getElapsedTime();
 
         // Very slow, continuous auto-rotation
@@ -2920,7 +3153,11 @@ window.__initGlobe = function initGlobe() {
 
     const contactSection = document.getElementById('contact') || canvas;
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && isGlobeVisible && !globeRafId) {
+        if (document.hidden && globeRafId) {
+            cancelAnimationFrame(globeRafId);
+            globeRafId = null;
+        } else if (!document.hidden && isGlobeVisible && !globeRafId) {
+            globeRectDirty = true;
             clock.getDelta();
             animateGlobe();
         }
@@ -2931,10 +3168,14 @@ window.__initGlobe = function initGlobe() {
             isGlobeVisible = entries[0].isIntersecting;
             if (isGlobeVisible && !document.hidden) {
                 resize();
+                globeRectDirty = true;
                 if (!globeRafId) {
                     clock.getDelta();
                     animateGlobe();
                 }
+            } else if (!isGlobeVisible && globeRafId) {
+                cancelAnimationFrame(globeRafId);
+                globeRafId = null;
             }
         }, { threshold: 0.01 }).observe(contactSection);
     } else {
@@ -2968,28 +3209,41 @@ if (typeof THREE !== 'undefined') window.__initGlobe();
         if (!document.hidden) updateIST();
     });
 
-    // Parallax Tilt 3D mousemove
-    terminal.addEventListener('mousemove', (e) => {
-        const rect = terminal.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        // Calculate rotation degrees (up to 15 deg max)
-        const rotateX = ((y - centerY) / centerY) * -15;
-        const rotateY = ((x - centerX) / centerX) * 15;
-
-        terminal.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    });
-
-    terminal.addEventListener('mouseleave', () => {
-        terminal.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
-        terminal.style.transition = 'transform 0.5s ease';
-    });
+    // Parallax Tilt 3D mousemove (rAF throttled + cached rect)
+    let termRect = null;
+    let termRaf = 0;
+    let termMx = 0, termMy = 0;
 
     terminal.addEventListener('mouseenter', () => {
+        termRect = terminal.getBoundingClientRect();
         terminal.style.transition = 'none'; // Lock step mapping while inside
+    });
+
+    terminal.addEventListener('mousemove', (e) => {
+        termMx = e.clientX;
+        termMy = e.clientY;
+        if (termRaf) return;
+        termRaf = requestAnimationFrame(() => {
+            termRaf = 0;
+            const rect = termRect || (termRect = terminal.getBoundingClientRect());
+            if (!rect.width || !rect.height) return;
+            const x = termMx - rect.left;
+            const y = termMy - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -15;
+            const rotateY = ((x - centerX) / centerX) * 15;
+
+            terminal.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        });
+    }, { passive: true });
+
+    terminal.addEventListener('mouseleave', () => {
+        termRect = null;
+        if (termRaf) { cancelAnimationFrame(termRaf); termRaf = 0; }
+        terminal.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+        terminal.style.transition = 'transform 0.5s ease';
     });
 
     // Smooth auto-hide of floating Howrah, India · IST pill when #contact enters view
@@ -4531,9 +4785,9 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
             linkedin: 'https://linkedin.com/in/pradipta-khan/',
             website: 'https://pradiptakhan.engineer/',
             contactReply: 'You can reach Pradipta by email at pradiptakhan005@gmail.com, or connect on LinkedIn (linkedin.com/in/pradipta-khan/) and GitHub (github.com/pradipta2005/). Phone details are shared privately upon request via email.',
-            intro: 'Pradipta Khan is a final-year B.Tech CSE (Data Science) student based in Howrah, West Bengal (7.91 CGPA), with hands-on internship experience at ZIDIO Development. He builds full-stack data pipelines and AI systems—flagships include DataFjord (a multi-tenant Medallion Lakehouse with 2.85s streaming AI) and Samadhan Setu (a zero-LLM multilingual civic triage portal built for BharatGen at IIT Bombay).'
+            intro: 'Pradipta Khan is a B.Tech CSE (Data Science) graduate (graduated July 2026, 7.91 CGPA) based in Howrah, West Bengal, with hands-on internship experience at ZIDIO Development. He builds full-stack data pipelines and AI systems—flagships include DataFjord (a multi-tenant Medallion Lakehouse with 2.85s streaming AI) and Samadhan Setu (a zero-LLM multilingual civic triage portal built for BharatGen at IIT Bombay).'
         },
-        education: 'B.Tech in Computer Science Engineering (Data Science) at NSHM Knowledge Campus, Durgapur (MAKAUT, 2022\u20132026) with a 7.91 CGPA. Higher Secondary (Class XII, Science, WBCHSE, 2022) from Palaspai Anchal RamKrishna Vidya Mandir with 92.6%. Secondary (Class X, WBBSE, 2020) from the same school with 84.45%.',
+        education: 'B.Tech in Computer Science Engineering (Data Science) at NSHM Knowledge Campus, Durgapur (MAKAUT, 2022\u20132026 — graduated July 2026) with a 7.91 CGPA. Higher Secondary (Class XII, Science, WBCHSE, 2022) from Palaspai Anchal RamKrishna Vidya Mandir with 92.6%. Secondary (Class X, WBBSE, 2020) from the same school with 84.45%.',
         experience: 'Data Science & Analytics Intern at ZIDIO Development (Aug 2024 \u2013 Nov 2024). Cleaned and preprocessed 5,000+ structured records using Python (Pandas, NumPy) to resolve missing values, outliers, and schema inconsistencies—improving downstream data quality metrics by 23%. Also built a Scikit-learn Linear Regression model backed by statistical EDA achieving a 0.91 R\u00B2 score on validation data.',
         certifications: 'Pradipta holds 4 verified certifications and achievements: (1) Data Analytics Job Simulation — Deloitte (Forage), Jul 2025; (2) Global Hackathon Participant — NASA International Space Apps Challenge, Oct 2024; (3) AWS Academy Graduate (Data Engineering Training) — AWS Training & Certification, Feb 2024; and (4) Python for Data Science — IBM, Oct 2023.',
         skills: 'Five core pillars: Data Analytics & BI (SQL, Power BI DAX/Power Query, Tableau, Excel Pivot Tables/XLOOKUP, KPI Reporting, Data Viz); Python & Machine Learning (Pandas, NumPy, Scikit-learn, Plotly, EDA, Regression, Decision Trees, Predictive Modeling); Databases & Data Modeling (SQL Server, MySQL, PostgreSQL, Joins, CTEs, Window Functions, Stored Procedures, Star Schema, ER Modeling, Normalization); Cloud & Data Engineering (AWS S3, Lambda, Glue, Athena, EC2, Databricks, ETL, Medallion Architecture); and AI & LLM Technologies (LLMs, Prompt Engineering, RAG, Agentic AI Workflows).',
@@ -4652,34 +4906,315 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
         }
     }
 
-    // ── Automatic Language Detection (English / Hindi-Hinglish / Bengali-Banglish) ──
+    // ── Smart 7-Way Language Detection (English / Hindi / Hinglish / Bengali / Banglish / Spanish / French) ──
+    const LANG_LABELS = {
+        en: 'EN',
+        hi: '\u0939\u093F\u0902\u0926\u0940',
+        hinglish: 'HINGLISH',
+        bn: '\u09AC\u09BE\u0982\u09B2\u09BE',
+        banglish: 'BANGLISH',
+        es: 'ES',
+        fr: 'FR'
+    };
+    const LANG_CYCLE = ['auto', 'en', 'hinglish', 'hi', 'banglish', 'bn'];
+    // All languages default to Indian accent locales (*-IN)
+    const TTS_LOCALE = { en: 'en-IN', hi: 'hi-IN', hinglish: 'en-IN', bn: 'bn-IN', banglish: 'en-IN', es: 'en-IN', fr: 'en-IN' };
+    let forcedLang = 'auto';
+    let lastDetectedLang = 'en';
+    let lastBotReply = null;
+    let ttsEnabled = false;
+    let cachedVoices = [];
+    const langPillBtn = document.getElementById('pk-lang-pill');
+    const ttsBtn = document.getElementById('pk-tts-btn');
+
+    // Pre-warm SpeechSynthesis voices asynchronously (Chrome loads voices lazily)
+    if (typeof window.speechSynthesis !== 'undefined') {
+        const refreshVoices = () => {
+            try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch {}
+        };
+        refreshVoices();
+        window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+    }
+
+    function updateLangPill(langCode) {
+        if (!langPillBtn) return;
+        const lbl = LANG_LABELS[langCode] || 'EN';
+        langPillBtn.textContent = forcedLang === 'auto' ? `AUTO \u00B7 ${lbl}` : lbl;
+        langPillBtn.setAttribute('aria-label', forcedLang === 'auto' ? `Language mode: Auto (${lbl})` : `Language locked: ${lbl}`);
+    }
+
     function detectInputLang(raw) {
+        if (forcedLang !== 'auto') return forcedLang;
+        if (!raw || !raw.trim()) return lastDetectedLang || 'en';
         if (/[\u0900-\u097F]/.test(raw)) return 'hi';
         if (/[\u0980-\u09FF]/.test(raw)) return 'bn';
         const l = raw.toLowerCase();
-        if (/\b(kya|kaise|batao|hai|kaun|mera|tum|namaste|kaam|chahiye)\b/.test(l)) return 'hi';
-        if (/\b(kemon|ki|bolo|ache|tumi|amar|nomoshkar|amader|kaj|kothay)\b/.test(l)) return 'bn';
+
+        const hinglishHits = (l.match(/\b(kya|kaise|kaisa|kaisi|batao|bataiye|btao|hai|hain|hun|hoon|kaun|kon|mera|meri|mere|tera|tum|aap|aapka|namaste|namaskar|kaam|chahiye|nahi|nahin|bhai|yaar|aur|kyun|kyu|kab|kahan|kaha|sakta|sakte|dikhao|dikhaye|karo|karein|kuch|sab|achha|accha|theek|thik|bohot|bahut|padhai|naukri|mein|par|se|ko|ke|ki)\b/g) || []).length;
+        const banglishHits = (l.match(/\b(kemon|achho|acho|achen|bolo|bolun|bol|ache|aache|tumi|tui|apni|amar|tomar|apnar|nomoshkar|namaskar|kaj|kothay|kobe|keno|ami|amader|amra|dao|din|koro|korun|korte|parbe|parbo|parben|dekhao|bhalo|valo|khub|korbo|khabo|shomoy|chaliye|bangla|porashona|chakri|niye|ta|te|er|r|na|ei|oi|kintu|ar|sathe)\b/g) || []).length;
+        const esHits = (l.match(/\b(hola|proyectos|proyecto|habilidades|experiencia|contacto|educaci[oó]n|quien|quién|eres|puedes|sobre|gracias|cómo|como|estás|trabajar|correo)\b/g) || []).length;
+        const frHits = (l.match(/\b(bonjour|salut|projets|projet|comp[eé]tences|exp[eé]rience|contact|merci|comment|qui|es-tu|parler|travail|formation)\b/g) || []).length;
+
+        // Disambiguate shared words like "ki"/"k" using score
+        const bnStrong = /\b(kemon|achho|acho|achen|bolun|nomoshkar|kothay|amader|tumi|amar|tomar|bhalo|valo|parbe|parbo|dekhao|chakri|porashona|koro|korun|korbo|ache|aache)\b/.test(l);
+        const hiStrong = /\b(kaise|kaisa|batao|bataiye|btao|hain|hoon|kaun|mera|meri|namaste|chahiye|nahi|nahin|bhai|yaar|kyun|kahan|sakte|dikhao|naukri|padhai|achha|bahut)\b/.test(l);
+
+        if (bnStrong && banglishHits >= hinglishHits) return 'banglish';
+        if (hiStrong && hinglishHits >= banglishHits) return 'hinglish';
+        if (banglishHits >= 2 && banglishHits > hinglishHits) return 'banglish';
+        if (hinglishHits >= 2 && hinglishHits > banglishHits) return 'hinglish';
+        if (esHits >= 1 && esHits >= frHits) return 'es';
+        if (frHits >= 1) return 'fr';
         return 'en';
+    }
+
+    function cleanForSpeech(raw) {
+        return String(raw || '')
+            .replace(/https?:\/\/[^\s)]+/g, 'the live link')
+            .replace(/\b(?:linkedin|github)\.com\/[^\s)]+/gi, 'the profile link')
+            .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, 'Pradipta’s email address')
+            .replace(/\bB\.Tech\b/gi, 'B Tech')
+            .replace(/\bCSE\b/g, 'Computer Science')
+            .replace(/\bCGPA\b/g, 'C G P A')
+            .replace(/\bSQL\b/g, 'sequel')
+            .replace(/\bT-SQL\b/g, 'T sequel')
+            .replace(/\bETL\b/g, 'E T L')
+            .replace(/\bAPI\b/g, 'A P I')
+            .replace(/\bKPIs\b/g, 'K P Is')
+            .replace(/\bKPI\b/g, 'K P I')
+            .replace(/\bEDA\b/g, 'E D A')
+            .replace(/\bNLP\b/g, 'N L P')
+            .replace(/\bLLMs\b/g, 'L L Ms')
+            .replace(/\bLLM\b/g, 'L L M')
+            .replace(/\bAWS\b/g, 'A W S')
+            .replace(/\bBI\b/g, 'B I')
+            .replace(/\bRLS\b/g, 'row level security')
+            .replace(/\bRBAC\b/g, 'role based access control')
+            .replace(/\bPYQ\b/g, 'previous year question')
+            .replace(/\bR²\b|R²/g, 'R squared')
+            .replace(/∇L/g, 'loss gradient')
+            .replace(/\bpp\b/g, 'percentage points')
+            .replace(/→/g, ' to ')
+            .replace(/⇄|·|•|\|/g, ', ')
+            .replace(/—|–/g, ', ')
+            .replace(/[()[\]]/g, ', ')
+            .replace(/,\s*,+/g, ',')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    function pickIndianVoice(voices, langCode) {
+        const isOnlineOrNatural = (v) => v.localService === false || /google|natural|neural|online/i.test(v.name);
+        const byLang = (code) => voices.filter(v => v.lang.replace('_', '-').toLowerCase() === code.toLowerCase());
+        const byPrefix = (prefix) => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(prefix));
+        const best = (list, nameRe) =>
+            list.find(v => isOnlineOrNatural(v) && nameRe.test(v.name)) ||
+            list.find(v => isOnlineOrNatural(v)) ||
+            list.find(v => nameRe.test(v.name)) ||
+            list[0] || null;
+
+        // Strict script-accurate Indian accent selection (never hand Bengali/Hindi script to an English voice!)
+        if (langCode === 'bn') {
+            const bnIn = byLang('bn-in');
+            const bnNeural = bnIn.find(v => isOnlineOrNatural(v) && /tanishaa|bashkar|nabanita|kolkata|india|google/i.test(v.name)) || bnIn.find(isOnlineOrNatural);
+            if (bnNeural) return { voice: bnNeural, locale: 'bn-IN', nativeIndian: true, qualityOk: true };
+            // Never play horribly robotic local or non-Indian Bengali voices
+            return { voice: null, locale: 'bn-IN', nativeIndian: false, qualityOk: false };
+        }
+        if (langCode === 'hi') {
+            const hiIn = byLang('hi-in');
+            const hiNeural = hiIn.find(v => isOnlineOrNatural(v) && /swara|madhur|neerja|google|india/i.test(v.name)) || hiIn.find(isOnlineOrNatural);
+            if (hiNeural) return { voice: hiNeural, locale: 'hi-IN', nativeIndian: true, qualityOk: true };
+            const hiFallback = best(hiIn, /swara|madhur|google|india/i);
+            return { voice: hiFallback, locale: 'hi-IN', nativeIndian: Boolean(hiFallback), qualityOk: Boolean(hiFallback) };
+        }
+
+        // English, Hinglish, Banglish, Spanish & French -> crisp Indian English (en-IN) accent
+        const enIn = byLang('en-in');
+        const enExact = best(enIn, /neerja|prabhat|heera|rishi|veena|ravi|india|google/i);
+        if (enExact) return { voice: enExact, locale: 'en-IN', nativeIndian: true, qualityOk: true };
+        const enNamed = voices.find(v => /en/i.test(v.lang) && /india|indian|rishi|heera|neerja|prabhat|ravi|veena/i.test(v.name));
+        if (enNamed) return { voice: enNamed, locale: enNamed.lang, nativeIndian: true, qualityOk: true };
+        const enAny = best(byPrefix('en'), /google|natural|neural|online/i);
+        return { voice: enAny, locale: 'en-IN', nativeIndian: false, qualityOk: Boolean(enAny) };
+    }
+
+    let speechRunId = 0;
+    let speechPauseTimer = null;
+
+    function stopSpeech() {
+        speechRunId++;
+        clearTimeout(speechPauseTimer);
+        if (typeof window.speechSynthesis !== 'undefined') {
+            try { window.speechSynthesis.cancel(); } catch {}
+        }
+        ttsBtn?.classList.remove('is-speaking');
+        root.classList.remove('is-speaking');
+        if (statusText && statusText.textContent === 'Speaking...') statusText.textContent = 'Ready';
+    }
+
+    function speakText(text, langCode, forcePlay = false) {
+        if ((!ttsEnabled && !forcePlay) || typeof window.speechSynthesis === 'undefined') return;
+        const clean = cleanForSpeech(text);
+        if (!clean) return;
+        try {
+            stopSpeech();
+            const runId = speechRunId;
+            const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+            const picked = pickIndianVoice(voices, langCode);
+
+            // Quality guard: never torture the user with robotic/non-Indian Bengali voice
+            if (!picked.qualityOk) {
+                if (statusText) {
+                    statusText.textContent = langCode === 'bn'
+                        ? 'Best Bengali voice: Microsoft Edge'
+                        : 'No natural voice on this browser';
+                    setTimeout(() => { if (statusText && /Best Bengali|No natural/.test(statusText.textContent)) statusText.textContent = 'Ready'; }, 2600);
+                }
+                if (ttsBtn) {
+                    ttsBtn.setAttribute('title', langCode === 'bn'
+                        ? 'Natural Indian Bengali (bn-IN) voice unavailable in this browser — open in Microsoft Edge for Tanishaa/Bashkar Neural voice'
+                        : 'No natural Indian voice available on this browser');
+                }
+                return;
+            }
+
+            if (ttsBtn) {
+                const voiceLabel = picked.voice ? picked.voice.name : `${picked.locale} default`;
+                const tip = picked.nativeIndian
+                    ? `Voice replies ON · ${voiceLabel}`
+                    : `Voice replies ON · Best available (${voiceLabel}). Tip: Microsoft Edge includes native Indian Neural voices (Neerja, Swara, Tanishaa).`;
+                ttsBtn.setAttribute('title', tip);
+            }
+
+            // Split into complete natural sentences so speech flows smoothly with human pauses (never word-by-word)
+            const sentences = clean
+                .split(/(?<=[.!?।])\s+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            if (!sentences.length) return;
+
+            let idx = 0;
+            const speakNext = () => {
+                if (runId !== speechRunId || !ttsEnabled) return;
+                if (idx >= sentences.length) {
+                    ttsBtn?.classList.remove('is-speaking');
+                    if (statusText && statusText.textContent === 'Speaking...') statusText.textContent = 'Ready';
+                    return;
+                }
+                const utter = new SpeechSynthesisUtterance(sentences[idx++]);
+                utter.lang = picked.locale;
+                if (picked.voice) utter.voice = picked.voice;
+                // Calm, polite conversational Indian cadence
+                utter.rate = (langCode === 'bn' || langCode === 'hi') ? 0.94 : 0.96;
+                utter.pitch = 1.02;
+                utter.volume = 1.0;
+
+                utter.onstart = () => {
+                    if (runId !== speechRunId) return;
+                    ttsBtn?.classList.add('is-speaking');
+                    root.classList.add('is-speaking');
+                    if (statusText) statusText.textContent = 'Speaking...';
+                };
+                utter.onend = () => {
+                    if (runId !== speechRunId) return;
+                    speechPauseTimer = setTimeout(speakNext, 130);
+                };
+                utter.onerror = () => {
+                    if (runId !== speechRunId) return;
+                    ttsBtn?.classList.remove('is-speaking');
+                    root.classList.remove('is-speaking');
+                    if (statusText && statusText.textContent === 'Speaking...') statusText.textContent = 'Ready';
+                };
+                window.speechSynthesis.speak(utter);
+            };
+
+            speakNext();
+        } catch {
+            ttsBtn?.classList.remove('is-speaking');
+        }
     }
 
     const PK_I18N_REPLIES = {
         hi: {
-            intro: '\u092A\u094D\u0930\u0926\u0940\u092A\u094D\u0924 \u0916\u093E\u0928 \u0939\u093E\u0935\u0921\u093C\u093E, \u092A\u0936\u094D\u091A\u093F\u092E \u092C\u0902\u0917\u093E\u0932 \u0938\u0947 B.Tech CSE (Data Science) \u0915\u0947 \u091B\u093E\u0924\u094D\u0930 \u0939\u0948\u0902 (7.91 CGPA)\u0964 \u0935\u0947 Data Analyst, Data Engineer, SQL Developer \u0914\u0930 AI/ML Engineer \u0930\u094B\u0932\u094D\u0938 \u0915\u0947 \u0932\u093F\u090F \u0924\u0948\u092F\u093E\u0930 \u0939\u0948\u0902\u0964',
-            contact: '\u0906\u092A \u092A\u094D\u0930\u0926\u0940\u092A\u094D\u0924 \u0938\u0947 pradiptakhan005@gmail.com \u092A\u0930 \u0908\u092E\u0947\u0932 \u0915\u0947 \u091C\u0930\u093F\u090F, \u092F\u093E LinkedIn (linkedin.com/in/pradipta-khan/) \u0914\u0930 GitHub (github.com/pradipta2005/) \u092A\u0930 \u091C\u0941\u0921\u093C \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964 \u092B\u093C\u094B\u0928 \u0928\u0902\u092C\u0930 \u0908\u092E\u0947\u0932 \u092A\u0930 \u0905\u0928\u0941\u0930\u094B\u0927 \u0915\u0930\u0928\u0947 \u092A\u0930 \u0928\u093F\u091C\u0940 \u0930\u0942\u092A \u0938\u0947 \u0938\u093E\u091D\u093E \u0915\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964',
-            samadhan: 'Samadhan Setu IIT Bombay BharatGen Embeddathon \u0915\u0947 \u0932\u093F\u090F \u092C\u0928\u093E \u092C\u0939\u0941\u092D\u093E\u0937\u0940 \u0936\u093F\u0915\u093E\u092F\u0924 \u092A\u094B\u0930\u094D\u091F\u0932 \u0939\u0948\u0964 \u0907\u0938\u092E\u0947\u0902 param2-embedding, 19,300 PINs \u0914\u0930 15 \u092D\u093E\u0937\u093E\u090F\u0902 \u0939\u0948\u0902 — 89.71% Top-1 Accuracy (TF-IDF \u0938\u0947 +38.24 pp) \u0914\u0930 97.66% Matryoshka 512d\u0964',
-            datafjord: 'DataFjord \u090F\u0915 multi-tenant Medallion Lakehouse (Bronze \u2192 Silver \u2192 Gold) \u0939\u0948, \u091C\u094B DuckDB, FastAPI, Next.js \u0914\u0930 Supabase RLS \u092A\u0930 \u091A\u0932\u0924\u093E \u0939\u0948\u0964 AI pipeline 2.85s uncached \u0914\u0930 0.68s cached \u092E\u0947\u0902 \u091C\u0935\u093E\u092C \u0926\u0947\u0924\u093E \u0939\u0948\u0964',
-            madhyamik: 'Madhyamik AI Mitra WBBSE Class 10 \u091B\u093E\u0924\u094D\u0930\u094B\u0902 \u0915\u0947 \u0932\u093F\u090F \u0926\u094D\u0935\u093F\u092D\u093E\u0937\u0940 AI \u0938\u093E\u0925\u0940 \u0939\u0948 — 10-Year PYQ Bank, Blackboard Teacher, 24kHz Bengali Voice Viva \u0914\u0930 33 \u091F\u0947\u0938\u094D\u091F\u094D\u0938 \u0915\u0947 \u0938\u093E\u0925\u0964',
-            exp: '\u092A\u094D\u0930\u0926\u0940\u092A\u094D\u0924 \u0928\u0947 ZIDIO Development \u092E\u0947\u0902 Data Science & Analytics Intern (Aug\u2013Nov 2024) \u0915\u0947 \u0930\u0942\u092A \u092E\u0947\u0902 5,000+ \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0938\u093E\u092B\u093C \u0915\u093F\u090F (23% quality \u0938\u0941\u0927\u093E\u0930) \u0914\u0930 0.91 R\u00B2 \u092E\u0949\u0921\u0932 \u092C\u0928\u093E\u092F\u093E\u0964',
-            edu: 'B.Tech CSE (Data Science) — NSHM Knowledge Campus, MAKAUT (7.91 CGPA, 2022\u20132026); Class XII: 92.6% (WBCHSE); Class X: 84.45% (WBBSE)\u0964'
+            greet: 'नमस्ते! मैं PK हूँ — प्रदीप्त खान का AI असिस्टेंट। आप हिंदी, Hinglish, বাংলা, Banglish या English में पूछ सकते हैं (बोलकर भी)!',
+            intro: 'प्रदीप्त खान हावड़ा, पश्चिम बंगाल से B.Tech CSE (Data Science) ग्रेजुएट हैं — उनकी ग्रेजुएशन जुलाई 2026 में पूरी हुई (7.91 CGPA)। वे Data Analyst, Data Engineer, SQL Developer और AI/ML Engineer रोल्स के लिए उपलब्ध हैं।',
+            contact: 'आप प्रदीप्त से pradiptakhan005@gmail.com पर ईमेल के जरिए, या LinkedIn (linkedin.com/in/pradipta-khan/) और GitHub (github.com/pradipta2005/) पर जुड़ सकते हैं। फ़ोन नंबर ईमेल अनुरोध पर निजी रूप से साझा किया जाता है।',
+            projects: 'प्रदीप्त के 7 मुख्य सिस्टम्स हैं: DataFjord (DuckDB Lakehouse, 2.85s AI), Samadhan Setu (IIT Bombay BharatGen NLP, 89.71% Top-1), SQL Warehouse (250K+ रिकॉर्ड), Madhyamik AI Mitra (24kHz Voice Viva), AWS ETL, PhonePe BI और Car Price Predictor।',
+            samadhan: 'Samadhan Setu IIT Bombay BharatGen Embeddathon के लिए बना बहुभाषी शिकायत पोर्टल है। इसमें param2-embedding, 19,300 PINs और 15 भाषाएं हैं — 89.71% Top-1 Accuracy (+38.24 pp बनाम TF-IDF) और 97.66% Matryoshka 512d।',
+            datafjord: 'DataFjord एक multi-tenant Medallion Lakehouse (Bronze → Silver → Gold) है, जो DuckDB, FastAPI, Next.js और Supabase RLS पर चलता है। AI pipeline 2.85s uncached और 0.68s cached में स्ट्रीमिंग जवाब देता है।',
+            madhyamik: 'Madhyamik AI Mitra WBBSE Class 10 छात्रों के लिए द्विभाषी AI साथी है — 10-Year PYQ Bank, Blackboard Teacher, 24kHz Bengali Voice Viva और 33 स्वचालित टेस्ट्स के साथ।',
+            warehouse: 'SQL Data Warehouse (SQL Server Medallion: Bronze/Silver/Gold) 250,000+ CRM और ERP रिकॉर्ड को Star Schema और 13+ T-SQL स्क्रिप्ट्स में प्रोसेस करता है।',
+            awsetl: 'AWS ETL Pipeline एक serverless सिस्टम है (S3, Lambda, Glue, Athena, IAM) जो रॉ डेटा अपलोड होते ही ट्रांसफ़ॉर्म करके Athena में SQL के लिए तैयार करता है।',
+            skills: 'प्रदीप्त के प्रमुख स्किल्स: SQL, Python (Pandas, NumPy, Scikit-learn, FastAPI), Power BI, Tableau, Data Warehousing (Star Schema, Medallion), AWS (S3, Lambda, Glue, Athena), और AI/LLMs/RAG/Agentic Workflows।',
+            exp: 'प्रदीप्त ने ZIDIO Development में Data Science & Analytics Intern (Aug–Nov 2024) के रूप में 5,000+ रिकॉर्ड साफ़ किए (23% quality सुधार) और 0.91 R² स्कोर वाला Linear Regression मॉडल बनाया।',
+            edu: 'B.Tech CSE (Data Science) — NSHM Knowledge Campus, MAKAUT (जुलाई 2026 में स्नातक, 7.91 CGPA); Class XII: 92.6% (WBCHSE, 2022); Class X: 84.45% (WBBSE, 2020)।',
+            certs: 'प्रदीप्त के 4 सत्यापित प्रमाणपत्र: Deloitte Data Analytics Job Simulation (Jul 2025), NASA Space Apps Challenge (Oct 2024), AWS Academy Data Engineering (Feb 2024), और IBM Python for Data Science (Oct 2023)।'
+        },
+        hinglish: {
+            greet: 'Namaste! Main PK hoon — Pradipta Khan ka AI assistant. Aap Hinglish, Hindi, English, Banglish ya Bengali mein type ya bolkar kuch bhi pooch sakte hain!',
+            intro: 'Pradipta Khan ek B.Tech CSE (Data Science) graduate hain — unki graduation July 2026 mein complete ho chuki hai (7.91 CGPA), Howrah, West Bengal se. Ab woh entry-level Data Analyst, Data Engineer, SQL Developer aur AI/ML Engineer roles ke liye ready hain.',
+            contact: 'Aap Pradipta ko pradiptakhan005@gmail.com par email kar sakte hain, ya LinkedIn (linkedin.com/in/pradipta-khan/) aur GitHub (github.com/pradipta2005/) par connect kar sakte hain. Phone number email par privately share hota hai.',
+            projects: 'Pradipta ke top core projects hain: DataFjord (DuckDB Medallion Lakehouse, 2.85s AI), Samadhan Setu (IIT Bombay BharatGen NLP, 89.71% Top-1), SQL Warehouse (250K+ records), Madhyamik AI Mitra (Voice Viva), AWS ETL, PhonePe BI aur Car Price Predictor — plus 6 aur projects gallery mein!',
+            samadhan: 'Samadhan Setu ek multilingual civic grievance portal hai jo IIT Bombay BharatGen Embeddathon ke liye bana — zero LLM, sirf param2-embedding, 19,300 PINs aur 15 languages! Accuracy: 89.71% Top-1 aur 97.66% Matryoshka 512d.',
+            datafjord: 'DataFjord ek multi-tenant Medallion Lakehouse (Bronze → Silver → Gold) hai jo DuckDB, FastAPI, Next.js aur Supabase RLS par chalta hai. Streaming AI pipeline sirf 2.85s uncached aur 0.68s cached leta hai!',
+            madhyamik: 'Madhyamik AI Mitra WBBSE Class 10 ke liye bilingual AI study companion hai — 10-Year PYQ Bank, Blackboard Teacher, 24kHz Bengali Voice Viva aur 33 automated tests ke saath.',
+            warehouse: 'SQL Data Warehouse (SQL Server Medallion Architecture) 250,000+ CRM aur ERP records ko clean Star Schema aur 13+ T-SQL analytical scripts mein convert karta hai.',
+            awsetl: 'AWS ETL Pipeline serverless S3 → Lambda → Glue → Athena workflow hai jo raw files upload hote hi queryable SQL tables bana deta hai.',
+            skills: 'Main skills: SQL, Python (Pandas, NumPy, FastAPI, Scikit-learn), Power BI, Tableau, Star Schema & Medallion Warehousing, AWS (S3, Lambda, Glue, Athena), Databricks aur AI/LLM/RAG/Agentic Workflows.',
+            exp: 'ZIDIO Development mein Data Science & Analytics Intern (Aug–Nov 2024): 5,000+ records clean karke data quality 23% improve ki, aur 0.91 R² score wala Linear Regression model banaya.',
+            edu: 'B.Tech CSE (Data Science) — NSHM Knowledge Campus, MAKAUT (2022–2026, graduated July 2026, 7.91 CGPA). Class XII: 92.6% (WBCHSE), Class X: 84.45% (WBBSE).',
+            certs: '4 verified certifications: Deloitte Data Analytics (Jul 2025), NASA Space Apps Challenge (Oct 2024), AWS Academy Data Engineering (Feb 2024), aur IBM Python for Data Science (Oct 2023).'
         },
         bn: {
-            intro: '\u09AA\u09CD\u09B0\u09A6\u09C0\u09AA\u09CD\u09A4 \u0996\u09BE\u0981 \u09B9\u09BE\u0993\u09A1\u09BC\u09BE, \u09AA\u09B6\u09CD\u099A\u09BF\u09AE\u09AC\u0999\u09CD\u0997\u09C7\u09B0 B.Tech CSE (Data Science) \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0 (7.91 CGPA)\u0964 \u09A4\u09BF\u09A8\u09BF Data Analyst, Data Engineer, SQL Developer \u098F\u09AC\u0982 AI/ML Engineer \u09B0\u09CB\u09B2\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u09AA\u09CD\u09B0\u09B8\u09CD\u09A4\u09C1\u09A4\u0964',
-            contact: '\u09AA\u09CD\u09B0\u09A6\u09C0\u09AA\u09CD\u09A4\u09C7\u09B0 \u09B8\u09BE\u09A5\u09C7 pradiptakhan005@gmail.com \u0987\u09AE\u09C7\u0987\u09B2\u09C7 \u09AC\u09BE LinkedIn (linkedin.com/in/pradipta-khan/) \u0993 GitHub (github.com/pradipta2005/) \u09AE\u09BE\u09A7\u09CD\u09AF\u09AE\u09C7 \u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997 \u0995\u09B0\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7\u09A8\u0964 \u09AB\u09CB\u09A8 \u09A8\u09AE\u09CD\u09AC\u09B0 \u0987\u09AE\u09C7\u0987\u09B2\u09C7 \u0985\u09A8\u09C1\u09B0\u09CB\u09A7 \u0995\u09B0\u09B2\u09C7 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF\u0997\u09A4\u09AD\u09BE\u09AC\u09C7 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE \u09B9\u09AF\u09BC\u0964',
-            samadhan: 'Samadhan Setu IIT Bombay BharatGen Embeddathon-\u098F\u09B0 \u099C\u09A8\u09CD\u09AF \u09A4\u09C8\u09B0\u09BF \u09AC\u09B9\u09C1\u09AD\u09BE\u09B7\u09BF\u0995 \u099C\u09A8\u0985\u09AD\u09BF\u09AF\u09CB\u0997 \u09AA\u09CB\u09B0\u09CD\u099F\u09BE\u09B2\u0964 \u098F\u09A4\u09C7 param2-embedding, 19,300 PINs \u098F\u09AC\u0982 15\u099F\u09BF \u09AD\u09BE\u09B7\u09BE \u09B0\u09AF\u09BC\u09C7\u099B\u09C7 — 89.71% Top-1 Accuracy \u098F\u09AC\u0982 97.66% Matryoshka 512d\u0964',
-            datafjord: 'DataFjord \u09B9\u09B2\u09CB DuckDB, FastAPI, Next.js \u0993 Supabase RLS-\u098F \u09A4\u09C8\u09B0\u09BF multi-tenant Medallion Lakehouse\u0964 AI pipeline 2.85s uncached \u098F\u09AC\u0982 0.68s cached \u09B8\u09AE\u09AF\u09BC\u09C7 \u0995\u09BE\u099C \u0995\u09B0\u09C7\u0964',
-            madhyamik: 'Madhyamik AI Mitra WBBSE Class 10-\u098F\u09B0 \u099C\u09A8\u09CD\u09AF \u09AC\u09BE\u0982\u09B2\u09BE-\u0987\u0982\u09B0\u09C7\u099C\u09BF AI \u09B8\u09B9\u09BE\u09AF\u09BC\u0995 — 10 \u09AC\u099B\u09B0\u09C7\u09B0 PYQ, Blackboard Teacher, 24kHz \u09AC\u09BE\u0982\u09B2\u09BE Voice Viva \u0993 33\u099F\u09BF \u099F\u09C7\u09B8\u09CD\u099F\u0964',
-            exp: 'ZIDIO Development-\u098F Data Science & Analytics Intern (Aug\u2013Nov 2024) \u09B9\u09BF\u09B8\u09C7\u09AC\u09C7 5,000+ \u09B0\u09C7\u0995\u09B0\u09CD\u09A1 \u09AA\u09B0\u09BF\u09B7\u09CD\u0995\u09BE\u09B0 (23% \u0989\u09A8\u09CD\u09A8\u09A4\u09BF) \u098F\u09AC\u0982 0.91 R\u00B2 \u09AE\u09A1\u09C7\u09B2 \u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09C7\u099B\u09C7\u09A8\u0964',
-            edu: 'B.Tech CSE (Data Science) — NSHM Knowledge Campus, MAKAUT (7.91 CGPA, 2022\u20132026); Class XII: 92.6% (WBCHSE); Class X: 84.45% (WBBSE)\u0964'
+            greet: 'নমস্কার! আমি PK — প্রদীপ্ত খাঁর AI অ্যাসিস্ট্যান্ট। বাংলা, Banglish, English, हिंदी বা Hinglish-এ লিখে বা ভয়েসে জিজ্ঞেস করতে পারেন!',
+            intro: 'প্রদীপ্ত খাঁ হাওড়া, পশ্চিমবঙ্গের একজন B.Tech CSE (Data Science) স্নাতক — তাঁর গ্র্যাজুয়েশন জুলাই ২০২৬-এ সম্পন্ন হয়েছে (7.91 CGPA)। তিনি Data Analyst, Data Engineer, SQL Developer এবং AI/ML Engineer রোলের জন্য প্রস্তুত।',
+            contact: 'প্রদীপ্তের সাথে pradiptakhan005@gmail.com ইমেইলে বা LinkedIn (linkedin.com/in/pradipta-khan/) ও GitHub (github.com/pradipta2005/) মাধ্যমে যোগাযোগ করতে পারেন। ফোন নম্বর ইমেইলে অনুরোধ করলে ব্যক্তিগতভাবে দেওয়া হয়।',
+            projects: 'প্রদীপ্তের ৭টি মূল সিস্টেম: DataFjord (DuckDB Lakehouse, 2.85s AI), Samadhan Setu (IIT Bombay BharatGen NLP, 89.71% Top-1), SQL Warehouse (250K+ রেকর্ড), Madhyamik AI Mitra (Voice Viva), AWS ETL, PhonePe BI ও Car Price Predictor।',
+            samadhan: 'Samadhan Setu IIT Bombay BharatGen Embeddathon-এর জন্য তৈরি বহুভাষিক জনঅভিযোগ পোর্টাল। এতে param2-embedding, 19,300 PINs এবং 15টি ভাষা রয়েছে — 89.71% Top-1 Accuracy এবং 97.66% Matryoshka 512d।',
+            datafjord: 'DataFjord হলো DuckDB, FastAPI, Next.js ও Supabase RLS-এ তৈরি multi-tenant Medallion Lakehouse। AI pipeline 2.85s uncached এবং 0.68s cached সময়ে কাজ করে।',
+            madhyamik: 'Madhyamik AI Mitra WBBSE Class 10-এর জন্য বাংলা-ইংরেজি AI সহায়ক — 10 বছরের PYQ, Blackboard Teacher, 24kHz বাংলা Voice Viva ও 33টি টেস্ট।',
+            warehouse: 'SQL Data Warehouse (SQL Server Medallion: Bronze/Silver/Gold) 250,000+ CRM এবং ERP রেকর্ডকে Star Schema ও 13+ T-SQL স্ক্রিপ্টে সাজায়।',
+            awsetl: 'AWS ETL Pipeline হলো serverless S3 → Lambda → Glue → Athena ওয়ার্কফ্লো যা ফাইল আপলোডের সাথে সাথে SQL কোয়েরির জন্য প্রস্তুত হয়।',
+            skills: 'প্রধান দক্ষতা: SQL, Python (Pandas, NumPy, FastAPI, Scikit-learn), Power BI, Tableau, Star Schema/Medallion Modeling, AWS (S3, Lambda, Glue, Athena), এবং AI/LLM/RAG/Agentic Workflows।',
+            exp: 'ZIDIO Development-এ Data Science & Analytics Intern (Aug–Nov 2024) হিসেবে 5,000+ রেকর্ড পরিষ্কার (23% উন্নতি) এবং 0.91 R² মডেল তৈরি করেছেন।',
+            edu: 'B.Tech CSE (Data Science) — NSHM Knowledge Campus, MAKAUT (জুলাই ২০২৬-এ স্নাতক, 7.91 CGPA); Class XII: 92.6% (WBCHSE); Class X: 84.45% (WBBSE)।',
+            certs: '৪টি যাচাইকৃত সার্টিফিকেশন: Deloitte Data Analytics (Jul 2025), NASA Space Apps Challenge (Oct 2024), AWS Academy Data Engineering (Feb 2024) ও IBM Python for Data Science (Oct 2023)।'
+        },
+        banglish: {
+            greet: 'Nomoshkar! Ami PK — Pradipta Khan-er AI assistant. Apni Banglish, বাংলা, English, Hinglish ba Hindi-te likhe ba voice-e jiggasa korte paren!',
+            intro: 'Pradipta Khan ekjon B.Tech CSE (Data Science) graduate — tar graduation July 2026-e complete hoyeche (7.91 CGPA), Howrah, West Bengal theke. Se ekhon Data Analyst, Data Engineer, SQL Developer ar AI/ML Engineer roles-er jonno ready.',
+            contact: 'Pradipta-ke pradiptakhan005@gmail.com email-e, ba LinkedIn (linkedin.com/in/pradipta-khan/) ar GitHub (github.com/pradipta2005/)-e contact korte paren. Phone number email request-e privately dewa hoy.',
+            projects: 'Pradipta-r 7-ta core systems: DataFjord (DuckDB Lakehouse, 2.85s AI), Samadhan Setu (IIT Bombay BharatGen NLP, 89.71% Top-1), SQL Warehouse (250K+ records), Madhyamik AI Mitra (Voice Viva), AWS ETL, PhonePe BI ar Car Price Predictor!',
+            samadhan: 'Samadhan Setu holo IIT Bombay BharatGen Embeddathon-er jonno toiri multilingual civic grievance portal — zero LLM, param2-embedding, 19,300 PINs ar 15-ta language! Accuracy: 89.71% Top-1 ar 97.66% Matryoshka 512d.',
+            datafjord: 'DataFjord ekta multi-tenant Medallion Lakehouse (DuckDB, FastAPI, Next.js, Supabase RLS). Streaming AI pipeline matro 2.85s uncached ar 0.68s cached somoy ney!',
+            madhyamik: 'Madhyamik AI Mitra WBBSE Class 10-er jonno bilingual AI companion — 10-Year PYQ Bank, Blackboard Teacher, 24kHz Bengali Voice Viva ar 33-ta automated tests soho.',
+            warehouse: 'SQL Data Warehouse (SQL Server Medallion: Bronze/Silver/Gold) 250,000+ CRM ar ERP records-ke Star Schema ar 13+ T-SQL scripts-e process kore.',
+            awsetl: 'AWS ETL Pipeline holo serverless S3 → Lambda → Glue → Athena workflow jeta raw data upload korlei Athena SQL-er jonno ready hoye jay.',
+            skills: 'Main skills: SQL, Python (Pandas, NumPy, FastAPI, Scikit-learn), Power BI, Tableau, Star Schema/Medallion Modeling, AWS (S3, Lambda, Glue, Athena), Databricks ar AI/LLM/RAG/Agentic Workflows.',
+            exp: 'ZIDIO Development-e Data Science & Analytics Intern (Aug–Nov 2024): 5,000+ records clean kore data quality 23% barieche ar 0.91 R² score-er model baniyeche.',
+            edu: 'B.Tech CSE (Data Science) — NSHM Knowledge Campus, MAKAUT (July 2026-e graduate hoyeche, 7.91 CGPA). Class XII: 92.6% (WBCHSE), Class X: 84.45% (WBBSE).',
+            certs: '4-ta verified certification: Deloitte Data Analytics (Jul 2025), NASA Space Apps Challenge (Oct 2024), AWS Academy Data Engineering (Feb 2024) ar IBM Python for Data Science (Oct 2023).'
+        },
+        es: {
+            greet: '¡Hola! Soy PK, el asistente de IA de Pradipta Khan. Puedes escribir o hablar en español, inglés, hindi, bengalí, Hinglish o Banglish.',
+            intro: 'Pradipta Khan es graduado en B.Tech CSE (Ciencia de Datos) — se graduó en julio de 2026 con 7.91 CGPA en Howrah, India. Busca roles de Data Analyst, Data Engineer, SQL Developer y AI/ML Engineer.',
+            contact: 'Puedes contactar a Pradipta por correo en pradiptakhan005@gmail.com o en LinkedIn (linkedin.com/in/pradipta-khan/) y GitHub (github.com/pradipta2005/).',
+            projects: 'Sus proyectos principales incluyen DataFjord (Medallion Lakehouse en DuckDB, 2.85s IA), Samadhan Setu (NLP multilingüe para BharatGen IIT Bombay, 89.71% Top-1) y SQL Data Warehouse (250K+ registros).',
+            skills: 'Stack principal: SQL, Python (Pandas, FastAPI, Scikit-learn), Power BI, Tableau, AWS (S3, Lambda, Glue, Athena), DuckDB, Data Warehousing y AI/LLM/RAG.',
+            exp: 'Pasante de Ciencia de Datos en ZIDIO Development (Ago–Nov 2024): limpió 5,000+ registros (+23% calidad) y construyó un modelo con 0.91 R².',
+            edu: 'B.Tech CSE (Data Science), MAKAUT — graduado en julio de 2026 (7.91 CGPA).',
+            certs: 'Certificaciones: Deloitte Data Analytics, NASA Space Apps, AWS Academy Data Engineering e IBM Python.'
+        },
+        fr: {
+            greet: 'Bonjour ! Je suis PK, l’assistant IA de Pradipta Khan. Vous pouvez écrire ou parler en français, anglais, hindi, bengali, Hinglish ou Banglish.',
+            intro: 'Pradipta Khan est diplômé B.Tech CSE (Data Science) — diplômé en juillet 2026 (7.91 CGPA) basé à Howrah, Inde. Il cible des postes de Data Analyst, Data Engineer, SQL Developer et AI/ML Engineer.',
+            contact: 'Contactez Pradipta à pradiptakhan005@gmail.com, ou via LinkedIn (linkedin.com/in/pradipta-khan/) et GitHub (github.com/pradipta2005/).',
+            projects: 'Projets phares : DataFjord (Medallion Lakehouse DuckDB, IA 2.85s), Samadhan Setu (NLP multilingue IIT Bombay BharatGen, 89.71% Top-1) et SQL Warehouse (250K+ lignes).',
+            skills: 'Compétences : SQL, Python (Pandas, FastAPI, Scikit-learn), Power BI, Tableau, AWS (S3, Lambda, Glue, Athena), DuckDB et AI/LLM/RAG.',
+            exp: 'Stagiaire Data Science chez ZIDIO Development (Août–Nov 2024) : 5 000+ lignes nettoyées (+23% qualité) et modèle à 0.91 R².',
+            edu: 'B.Tech CSE (Data Science), MAKAUT — diplômé en juillet 2026 (7.91 CGPA).',
+            certs: 'Certifications : Deloitte Data Analytics, NASA Space Apps, AWS Academy Data Engineering et IBM Python.'
         }
     };
 
@@ -4735,9 +5270,10 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
         return html;
     }
 
-    function addBotStream(text, actions = [], badges = []) {
+    function addBotStream(text, actions = [], badges = [], langCode = lastDetectedLang) {
         clearInterval(streamTimer);
         if (statusText) statusText.textContent = 'Replying\u2026';
+        root.classList.add('is-thinking');
         const div = document.createElement('div');
         div.className = 'pk-msg pk-msg--bot';
         const body = document.createElement('span');
@@ -4756,6 +5292,7 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
             clearInterval(streamTimer);
             cursor.remove();
             body.innerHTML = linkifySafe(text);
+            root.classList.remove('is-thinking');
             if (statusText) statusText.textContent = 'Ready';
             if (badges && badges.length > 0) {
                 const strip = document.createElement('div');
@@ -4791,6 +5328,22 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
                 });
                 div.appendChild(row);
             }
+            // Subtle per-message Copy & Listen toolbar
+            const tools = document.createElement('div');
+            tools.className = 'pk-msg-tools';
+            const copyMsgBtn = document.createElement('button');
+            copyMsgBtn.type = 'button';
+            copyMsgBtn.className = 'pk-tool-btn';
+            copyMsgBtn.textContent = 'Copy';
+            copyMsgBtn.addEventListener('click', () => copyText(text, 'Reply copied \u2713'));
+            const listenBtn = document.createElement('button');
+            listenBtn.type = 'button';
+            listenBtn.className = 'pk-tool-btn';
+            listenBtn.textContent = 'Listen';
+            listenBtn.addEventListener('click', () => speakText(text, langCode, true));
+            tools.appendChild(copyMsgBtn);
+            tools.appendChild(listenBtn);
+            div.appendChild(tools);
             feed.scrollTop = feed.scrollHeight;
         };
 
@@ -4812,43 +5365,75 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
 
     function resolveAnswer(raw) {
         const replyLang = detectInputLang(raw);
-        const q = raw.toLowerCase().replace(/[^\w\s+.\-\u0900-\u097F\u0980-\u09FF]/g, ' ').replace(/\s+/g, ' ').trim();
+        lastDetectedLang = replyLang;
+        updateLangPill(replyLang);
+        const q = raw.toLowerCase().replace(/[^\w\s+.\-\u0900-\u097F\u0980-\u09FF\u00C0-\u017F]/g, ' ').replace(/\s+/g, ' ').trim();
         const tokens = q.split(' ').filter(Boolean);
 
-        // Localized Hindi / Bengali core replies
-        if (replyLang === 'hi' || replyLang === 'bn') {
-            const loc = PK_I18N_REPLIES[replyLang];
-            if (q.includes('samadhan') || q.includes('bharatgen') || q.includes('grievance')) {
-                return { text: loc.samadhan, lang: replyLang, badges: ['89.71% Top-1', '19,300 PINs'], actions: [{ label: 'Open Live Demo \u2197', href: PK_KNOWLEDGE.samadhan.live }, { label: 'Jump to Project \u2192', onClick: () => jumpToProject(1) }] };
-            }
-            if (q.includes('datafjord') || q.includes('duckdb') || q.includes('lakehouse')) {
-                return { text: loc.datafjord, lang: replyLang, badges: ['2.85s Uncached', '0.68s Cached'], actions: [{ label: 'Open Live Demo \u2197', href: PK_KNOWLEDGE.datafjord.live }, { label: 'Jump to Project \u2192', onClick: () => jumpToProject(0) }] };
-            }
-            if (q.includes('madhyamik') || q.includes('mitra') || q.includes('wbbse')) {
-                return { text: loc.madhyamik, lang: replyLang, badges: ['10-Yr PYQ', '24kHz TTS'], actions: [{ label: 'Open Live Demo \u2197', href: PK_KNOWLEDGE.madhyamik.live }, { label: 'Jump to Project \u2192', onClick: () => jumpToProject(3) }] };
-            }
-            if (q.includes('experience') || q.includes('zidio') || q.includes('intern')) {
-                scrollToSection('#experience');
-                return { text: loc.exp, lang: replyLang };
-            }
-            if (q.includes('education') || q.includes('cgpa') || q.includes('college')) {
-                scrollToSection('#education');
-                return { text: loc.edu, lang: replyLang };
-            }
-            if (q.includes('contact') || q.includes('email') || q.includes('hire') || q.includes('\u0938\u0902\u092A\u0930\u094D\u0915') || q.includes('\u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997')) {
-                return { text: loc.contact, lang: replyLang, actions: [{ label: 'Copy Email', onClick: () => copyText(PK_KNOWLEDGE.profile.email, `Copied ${PK_KNOWLEDGE.profile.email} \u2713`) }, { label: 'LinkedIn \u2197', href: PK_KNOWLEDGE.profile.linkedin }] };
-            }
-            return { text: `${loc.intro} ${loc.contact}`, lang: replyLang, actions: [{ label: 'Copy Email', onClick: () => copyText(PK_KNOWLEDGE.profile.email, `Copied ${PK_KNOWLEDGE.profile.email} \u2713`) }, { label: 'View Work \u2192', onClick: () => scrollToSection('#projects') }] };
-        }
-
-        // Direct site actions
+        // Site control actions (work in EVERY language!)
         if (q.includes('dark mode') || q.includes('light mode') || q.includes('switch theme') || q === 'theme') {
             const btn = document.getElementById('theme-toggle');
             const isLight = document.documentElement.getAttribute('data-theme') === 'light';
             if ((q.includes('dark mode') && isLight) || (q.includes('light mode') && !isLight) || q.includes('switch') || q === 'theme') {
                 btn?.click();
             }
-            return { text: 'Done — I flipped the theme with the radial wipe.' };
+            return { text: 'Done — I flipped the theme with the radial wipe.', lang: replyLang };
+        }
+        if (q.includes('tensor lens') || q.includes('x-ray') || q.includes('xray')) {
+            window.__toggleTensorLens?.();
+            return { text: 'Toggled X-Ray Tensor Lens mode (press X or Esc anytime to close).', lang: replyLang };
+        }
+        if (q.includes('sql playground') || q.includes('live sql') || q.includes('open sql')) {
+            window.__openSqlDrawer?.('datafjord');
+            return { text: 'Opened the Live SQL Pipeline Runner on DataFjord.', lang: replyLang };
+        }
+
+        // Native localized replies for Hindi, Hinglish, Bengali, Banglish, Spanish & French
+        if (replyLang !== 'en' && PK_I18N_REPLIES[replyLang]) {
+            const loc = PK_I18N_REPLIES[replyLang];
+            const hasTopicWord = /(samadhan|bharatgen|grievance|datafjord|duckdb|lakehouse|madhyamik|mitra|wbbse|warehouse|crm|erp|aws|etl|glue|athena|skill|stack|tool|python|sql|habilidad|compétence|দক্ষতা|स्किल|experience|zidio|intern|experiencia|expérience|kaj|kaam|অভিজ্ঞতা|अनुभव|education|cgpa|college|graduat|degree|porashona|padhai|শিক্ষা|পড়া|शिक्षा|cert|nasa|deloitte|ibm|সার্টি|सर्टि|project|work|proyecto|projet|প্রজেক্ট|प्रोजेक्ट|contact|email|hire|chakri|naukri|contacto|संपर्क|যোগাযোগ)/.test(q);
+            if (!hasTopicWord && /\b(hi|hello|hey|namaste|nomoshkar|namaskar|hola|bonjour|salut|kemon|kaise|kaisa|kaisi)\b/.test(q) && tokens.length <= 5) {
+                return { text: loc.greet, lang: replyLang, actions: [{ label: 'View Work \u2192', onClick: () => scrollToSection('#projects') }, { label: 'Copy Email', onClick: () => copyText(PK_KNOWLEDGE.profile.email, `Copied ${PK_KNOWLEDGE.profile.email} \u2713`) }] };
+            }
+            if (q.includes('samadhan') || q.includes('bharatgen') || q.includes('grievance')) {
+                return { text: loc.samadhan || PK_KNOWLEDGE.samadhan.overview, lang: replyLang, badges: ['89.71% Top-1', '19,300 PINs'], actions: [{ label: 'Open Live Demo \u2197', href: PK_KNOWLEDGE.samadhan.live }, { label: 'Jump to Project \u2192', onClick: () => jumpToProject(1) }] };
+            }
+            if (q.includes('datafjord') || q.includes('duckdb') || q.includes('lakehouse')) {
+                return { text: loc.datafjord || PK_KNOWLEDGE.datafjord.overview, lang: replyLang, badges: ['2.85s Uncached', '0.68s Cached'], actions: [{ label: 'Open Live Demo \u2197', href: PK_KNOWLEDGE.datafjord.live }, { label: 'Run Live SQL \u2192', onClick: () => window.__openSqlDrawer?.('datafjord') }] };
+            }
+            if (q.includes('madhyamik') || q.includes('mitra') || q.includes('wbbse')) {
+                return { text: loc.madhyamik || PK_KNOWLEDGE.madhyamik.overview, lang: replyLang, badges: ['10-Yr PYQ', '24kHz TTS'], actions: [{ label: 'Open Live Demo \u2197', href: PK_KNOWLEDGE.madhyamik.live }, { label: 'Jump to Project \u2192', onClick: () => jumpToProject(3) }] };
+            }
+            if (q.includes('warehouse') || q.includes('crm') || q.includes('erp')) {
+                return { text: loc.warehouse || PK_KNOWLEDGE.warehouse.overview, lang: replyLang, badges: ['250K+ Rows', 'Star Schema'], actions: [{ label: 'Jump to Project \u2192', onClick: () => jumpToProject(2) }, { label: 'Run Live SQL \u2192', onClick: () => window.__openSqlDrawer?.('warehouse') }] };
+            }
+            if (q.includes('aws') || q.includes('etl') || q.includes('glue') || q.includes('athena')) {
+                return { text: loc.awsetl || PK_KNOWLEDGE.awsetl.overview, lang: replyLang, badges: ['Serverless', 'AWS'], actions: [{ label: 'Jump to Project \u2192', onClick: () => jumpToProject(6) }] };
+            }
+            if (q.includes('skill') || q.includes('stack') || q.includes('tool') || q.includes('python') || q.includes('sql') || q.includes('habilidad') || q.includes('compétence') || q.includes('দক্ষতা') || q.includes('स्किल')) {
+                scrollToSection('#skills');
+                return { text: loc.skills, lang: replyLang };
+            }
+            if (q.includes('experience') || q.includes('zidio') || q.includes('intern') || q.includes('experiencia') || q.includes('expérience') || q.includes('kaj') || q.includes('kaam') || q.includes('অভিজ্ঞতা') || q.includes('अनुभव')) {
+                scrollToSection('#experience');
+                return { text: loc.exp, lang: replyLang };
+            }
+            if (q.includes('education') || q.includes('cgpa') || q.includes('college') || q.includes('graduat') || q.includes('degree') || q.includes('porashona') || q.includes('padhai') || q.includes('শিক্ষা') || q.includes('পড়া') || q.includes('शिक्षा')) {
+                scrollToSection('#education');
+                return { text: loc.edu, lang: replyLang };
+            }
+            if (q.includes('cert') || q.includes('nasa') || q.includes('deloitte') || q.includes('ibm') || q.includes('সার্টি') || q.includes('सर्टि')) {
+                scrollToSection('#certifications');
+                return { text: loc.certs, lang: replyLang };
+            }
+            if (q.includes('project') || q.includes('work') || q.includes('proyecto') || q.includes('projet') || q.includes('প্রজেক্ট') || q.includes('प्रोजेक्ट')) {
+                scrollToSection('#projects');
+                return { text: loc.projects, lang: replyLang, actions: [{ label: 'DataFjord \u2192', onClick: () => jumpToProject(0) }, { label: 'Samadhan Setu \u2192', onClick: () => jumpToProject(1) }, { label: 'Madhyamik AI \u2192', onClick: () => jumpToProject(3) }] };
+            }
+            if (q.includes('contact') || q.includes('email') || q.includes('hire') || q.includes('chakri') || q.includes('naukri') || q.includes('contacto') || q.includes('\u0938\u0902\u092A\u0930\u094D\u0915') || q.includes('\u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997')) {
+                return { text: loc.contact, lang: replyLang, actions: [{ label: 'Copy Email', onClick: () => copyText(PK_KNOWLEDGE.profile.email, `Copied ${PK_KNOWLEDGE.profile.email} \u2713`) }, { label: 'LinkedIn \u2197', href: PK_KNOWLEDGE.profile.linkedin }] };
+            }
+            return { text: `${loc.intro} ${loc.contact}`, lang: replyLang, actions: [{ label: 'Copy Email', onClick: () => copyText(PK_KNOWLEDGE.profile.email, `Copied ${PK_KNOWLEDGE.profile.email} \u2713`) }, { label: 'View Work \u2192', onClick: () => scrollToSection('#projects') }] };
         }
         if (matchAny(q, tokens, ['tour', 'walkthrough', 'guide'])) {
             const p = document.getElementById('tour-pill-wrap');
@@ -5134,9 +5719,168 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
         pushHistory(text);
         input.value = '';
         const res = resolveAnswer(text);
+        lastBotReply = { text: res.text, lang: res.lang || lastDetectedLang };
         transcriptLog.push(`PK: ${res.text}`);
-        setTimeout(() => addBotStream(res.text, res.actions || [], res.badges || []), 140);
+        setTimeout(() => {
+            addBotStream(res.text, res.actions || [], res.badges || [], lastBotReply.lang);
+            speakText(res.text, lastBotReply.lang);
+        }, 120);
     }
+
+    // Live language pill cycling & input typing auto-detection preview
+    if (langPillBtn) {
+        langPillBtn.addEventListener('click', () => {
+            const idx = LANG_CYCLE.indexOf(forcedLang);
+            forcedLang = LANG_CYCLE[(idx + 1) % LANG_CYCLE.length];
+            const preview = forcedLang === 'auto' ? detectInputLang(input.value) : forcedLang;
+            updateLangPill(preview);
+            if (window.__pkSound) window.__pkSound.tick();
+        });
+    }
+    if (ttsBtn) {
+        ttsBtn.addEventListener('click', () => {
+            if (typeof window.speechSynthesis === 'undefined') {
+                addBotStream('Spoken replies are not supported in this browser.');
+                return;
+            }
+            ttsEnabled = !ttsEnabled;
+            ttsBtn.classList.toggle('is-active', ttsEnabled);
+            ttsBtn.setAttribute('aria-pressed', ttsEnabled ? 'true' : 'false');
+            ttsBtn.setAttribute('title', ttsEnabled ? 'Voice replies ON — click to mute' : 'Voice replies OFF — click to enable');
+            ttsBtn.setAttribute('aria-label', ttsEnabled ? 'Voice replies on. Click to mute' : 'Voice replies off. Click to enable');
+            if (ttsEnabled) {
+                if (statusText) statusText.textContent = 'Voice replies ON';
+                if (lastBotReply?.text) speakText(lastBotReply.text, lastBotReply.lang);
+                else setTimeout(() => { if (statusText && statusText.textContent === 'Voice replies ON') statusText.textContent = 'Ready'; }, 1200);
+            } else {
+                stopSpeech();
+                if (statusText) statusText.textContent = 'Voice muted';
+                setTimeout(() => { if (statusText && statusText.textContent === 'Voice muted') statusText.textContent = 'Ready'; }, 1100);
+            }
+            if (window.__pkSound) window.__pkSound.tick();
+        });
+    }
+    input.addEventListener('input', () => {
+        if (forcedLang === 'auto') updateLangPill(detectInputLang(input.value));
+    });
+
+    // ── Wispr Flow Voice Query Engine (Web Speech API, zero API keys, live waveform) ──
+    const micBtn = document.getElementById('pk-mic-btn');
+    const voiceBar = document.getElementById('pk-voice-bar');
+    const voiceStatus = document.getElementById('pk-voice-status');
+    const voiceCancel = document.getElementById('pk-voice-cancel');
+    const vLangBtns = document.querySelectorAll('.pk-vlang-btn');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let voiceLocale = 'en-IN';
+    let lastVoiceTranscript = '';
+
+    const setListeningUI = (active, statusMsg) => {
+        isListening = active;
+        if (micBtn) {
+            micBtn.classList.toggle('is-listening', active);
+            micBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+        if (voiceBar) voiceBar.hidden = !active;
+        if (voiceStatus && statusMsg) voiceStatus.textContent = statusMsg;
+        if (statusText) statusText.textContent = active ? 'Listening...' : 'Ready';
+    };
+
+    const stopVoice = (cancelOnly = false) => {
+        if (recognition) {
+            try { cancelOnly ? recognition.abort() : recognition.stop(); } catch {}
+        }
+        setListeningUI(false, 'Listening… speak naturally');
+    };
+
+    vLangBtns.forEach(vb => {
+        vb.addEventListener('click', () => {
+            voiceLocale = vb.getAttribute('data-vlang') || 'en-IN';
+            vLangBtns.forEach(b => b.classList.toggle('is-active', b === vb));
+            if (isListening) {
+                stopVoice(true);
+                setTimeout(startVoice, 120);
+            }
+            if (window.__pkSound) window.__pkSound.tick();
+        });
+    });
+
+    const startVoice = () => {
+        if (!SpeechRec) {
+            addBotStream('Voice dictation needs Chrome, Edge, or Safari with SpeechRecognition support. You can type in English, हिंदी, বাংলা, Hinglish, or Banglish right below.');
+            return;
+        }
+        if (forcedLang === 'hi') voiceLocale = 'hi-IN';
+        else if (forcedLang === 'bn') voiceLocale = 'bn-IN';
+        vLangBtns.forEach(b => b.classList.toggle('is-active', b.getAttribute('data-vlang') === voiceLocale));
+
+        try {
+            recognition = new SpeechRec();
+            recognition.lang = voiceLocale;
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            lastVoiceTranscript = '';
+
+            recognition.onstart = () => {
+                setListeningUI(true, `Listening (${voiceLocale})… speak naturally`);
+                if (window.__pkSound) window.__pkSound.whoosh();
+            };
+
+            recognition.onresult = (e) => {
+                let interim = '';
+                let finalStr = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    const chunk = e.results[i][0].transcript;
+                    if (e.results[i].isFinal) finalStr += chunk;
+                    else interim += chunk;
+                }
+                const combined = (finalStr || interim).trim();
+                if (combined) {
+                    lastVoiceTranscript = combined;
+                    input.value = combined;
+                    if (forcedLang === 'auto') updateLangPill(detectInputLang(combined));
+                    if (voiceStatus) voiceStatus.textContent = `“${combined}”`;
+                }
+                if (finalStr.trim()) {
+                    const toSend = finalStr.trim();
+                    stopVoice(false);
+                    setTimeout(() => submitQuery(toSend), 180);
+                }
+            };
+
+            recognition.onerror = (err) => {
+                stopVoice(true);
+                if (err.error === 'not-allowed' || err.error === 'service-not-allowed') {
+                    addBotStream('Microphone permission was blocked. Allow microphone access in your browser address bar to use Wispr Flow voice input.');
+                } else if (err.error === 'no-speech') {
+                    if (statusText) statusText.textContent = 'No speech detected';
+                    setTimeout(() => { if (statusText && !isListening) statusText.textContent = 'Ready'; }, 1600);
+                }
+            };
+
+            recognition.onend = () => {
+                if (isListening) setListeningUI(false, 'Listening… speak naturally');
+                if (lastVoiceTranscript && input.value.trim() === lastVoiceTranscript && !isListening) {
+                    // Fallback submit if browser ended stream without marking final
+                }
+            };
+
+            recognition.start();
+        } catch {
+            stopVoice(true);
+            addBotStream('Could not start voice capture right now. Please check your microphone and try again.');
+        }
+    };
+
+    micBtn?.addEventListener('click', () => {
+        if (isListening) stopVoice(false);
+        else startVoice();
+    });
+    voiceCancel?.addEventListener('click', () => {
+        input.value = '';
+        stopVoice(true);
+    });
 
     // ── Workspace Modes (compact | wide | full) + Drag-to-Resize ──
     let currentMode = 'compact';
@@ -5232,6 +5976,8 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
     // Clear Chat
     if (clearChatBtn) {
         clearChatBtn.addEventListener('click', () => {
+            stopSpeech();
+            lastBotReply = null;
             feed.innerHTML = '';
             transcriptLog.length = 0;
             addBotStream('Chat cleared. Ask me anything about Pradipta, his projects, or skills.');
@@ -5292,12 +6038,14 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
         trigger.setAttribute('aria-expanded', 'true');
         drawer.hidden = false;
         if (feed.children.length === 0) {
-            addBotStream("Hey, I'm PK — Pradipta's assistant. Ask me anything about Samadhan Setu, DataFjord, Madhyamik AI Mitra, or his skills in English, Hinglish, or Banglish.");
+            addBotStream("Hey, I'm PK — Pradipta's AI assistant. Ask or speak in English, हिंदी, বাংলা, Hinglish, Banglish, Spanish, or French!");
         }
         input.focus();
     }
 
     function closeDrawer(restoreFocus = false) {
+        if (isListening) stopVoice(true);
+        stopSpeech();
         isOpen = false;
         root.classList.remove('is-open');
         trigger.setAttribute('aria-expanded', 'false');
@@ -5944,7 +6692,7 @@ window.__playHeroTitleSequence = function () {
                     <span class="pi-preview-metric"></span>
                 </div>
                 <div class="pi-preview-media">
-                    <img alt="" loading="lazy">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="" loading="lazy">
                 </div>
                 <div class="pi-preview-caption">
                     <div class="pi-preview-copy">
@@ -6663,6 +7411,17 @@ window.__playHeroTitleSequence = function () {
             const pings = [];
             let wGrid = 0, wTopo = 0, wMatrix = 0, wOrbit = 0; // smooth chapter weights
             let fieldRaf = null;
+            let lastFieldFrame = 0;
+            let isLightField = document.documentElement.getAttribute('data-theme') === 'light';
+            window.addEventListener('theme-changed', () => {
+                isLightField = document.documentElement.getAttribute('data-theme') === 'light';
+            });
+            // Pre-allocated projection buffer (zero per-frame object allocations)
+            const projected = stars.map(() => ({ x: 0, y: 0, z: 0, distC: 0 }));
+            // Smooth chapter-mood RGB accent interpolation
+            let accR = isLightField ? 176 : 226;
+            let accG = isLightField ? 82 : 188;
+            let accB = isLightField ? 52 : 118;
             const tStart = performance.now();
 
             window.addEventListener('pointermove', (e) => {
@@ -6705,6 +7464,11 @@ window.__playHeroTitleSequence = function () {
                     fieldRaf = null;
                     return;
                 }
+                if (window.innerWidth < 768 && (now - lastFieldFrame) < 32) {
+                    fieldRaf = requestAnimationFrame(drawField);
+                    return;
+                }
+                lastFieldFrame = now;
                 const t = (now - tStart) * 0.001;
                 smx += (mx - smx) * 0.06;
                 smy += (my - smy) * 0.06;
@@ -6726,8 +7490,24 @@ window.__playHeroTitleSequence = function () {
                 wOrbit += (tgtOrbit - wOrbit) * 0.055;
                 const wConst = Math.max(0, Math.min(1, 1 - (wGrid + wTopo + wMatrix + wOrbit) * 0.92 + tgtConst * 0.08));
 
-                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-                const accentRgb = isLight ? '176, 82, 52' : '226, 188, 118';
+                const isLight = isLightField;
+                // Restrained chapter-mood RGB drift (keeps signature Warm Terracotta / Obsidian Gold family)
+                let tr = isLight ? 176 : 226;
+                let tg = isLight ? 82 : 188;
+                let tb = isLight ? 52 : 118;
+                if (activeChapterKey === 'projects') {
+                    tr = isLight ? 184 : 234; tg = isLight ? 78 : 180; tb = isLight ? 46 : 108;
+                } else if (activeChapterKey === 'about' || activeChapterKey === 'experience') {
+                    tr = isLight ? 168 : 224; tg = isLight ? 92 : 196; tb = isLight ? 60 : 132;
+                } else if (activeChapterKey === 'skills' || activeChapterKey === 'education' || activeChapterKey === 'certifications') {
+                    tr = isLight ? 156 : 208; tg = isLight ? 96 : 198; tb = isLight ? 72 : 152;
+                } else if (activeChapterKey === 'contact') {
+                    tr = isLight ? 172 : 232; tg = isLight ? 80 : 190; tb = isLight ? 54 : 124;
+                }
+                accR += (tr - accR) * 0.03;
+                accG += (tg - accG) * 0.03;
+                accB += (tb - accB) * 0.03;
+                const accentRgb = `${Math.round(accR)}, ${Math.round(accG)}, ${Math.round(accB)}`;
                 const echoRgb = isLight ? '48, 36, 30' : '248, 240, 224';
                 const warpOff = absVel > 10 ? Math.min(3.2, (absVel - 10) * 0.09) : 0;
 
@@ -6736,13 +7516,12 @@ window.__playHeroTitleSequence = function () {
                 // ── LAYER A (ALWAYS LIVE): Tangible Synaptic Cursor Constellation & Magnetic Wake ──
                 const cursorRadius = isMobileField ? 120 : 180;
                 const nodeAlphaScale = wConst > 0.08 ? (0.48 + wConst * 0.42) : 0.42;
-                const projected = [];
                 for (let i = 0; i < stars.length; i++) {
                     const s = stars[i];
-                    let hx = s.bx * vw + Math.sin(t * s.sp + s.ph) * 26 - nx * 44 * s.z;
-                    let hy = s.by * vh + Math.cos(t * s.sp * 0.8 + s.ph) * 20 - ny * 32 * s.z + scrollVel * 0.55 * s.z;
-                    let px = hx + s.ox;
-                    let py = hy + s.oy;
+                    const hx = s.bx * vw + Math.sin(t * s.sp + s.ph) * 26 - nx * 44 * s.z;
+                    const hy = s.by * vh + Math.cos(t * s.sp * 0.8 + s.ph) * 20 - ny * 32 * s.z + scrollVel * 0.55 * s.z;
+                    const px = hx + s.ox;
+                    const py = hy + s.oy;
                     const dx = px - smx, dy = py - smy;
                     const d = Math.hypot(dx, dy);
                     if (d < cursorRadius && d > 1) {
@@ -6757,7 +7536,11 @@ window.__playHeroTitleSequence = function () {
                     s.vy *= 0.86;
                     s.ox += s.vx;
                     s.oy += s.vy;
-                    projected.push({ x: hx + s.ox, y: hy + s.oy, z: s.z, distC: d });
+                    const slot = projected[i];
+                    slot.x = hx + s.ox;
+                    slot.y = hy + s.oy;
+                    slot.z = s.z;
+                    slot.distC = d;
                 }
 
                 // Direct glowing synaptic filaments between cursor and nearby nodes (180px radius!)
@@ -6866,22 +7649,23 @@ window.__playHeroTitleSequence = function () {
                     }
                 }
 
-                // ── LAYER D: Skills / Education / Certs Orthogonal Signal Matrix ──
+                // ── LAYER D: Skills / Education / Certs Orthogonal Signal Matrix (batched path) ──
                 if (wMatrix > 0.02) {
                     const gap = isMobileField ? 72 : 84;
                     const op = (isLight ? 0.18 : 0.22) * wMatrix;
                     ctx.fillStyle = `rgba(${accentRgb}, ${op.toFixed(3)})`;
                     const offX = ((nx * -18) % gap);
                     const offY = ((t * 14 + scrollVel * 0.35) % gap);
+                    ctx.beginPath();
                     for (let x = offX; x < vw + gap; x += gap) {
                         for (let y = offY - gap; y < vh + gap; y += gap) {
-                            const dist = Math.hypot(x - smx, y - smy);
-                            const r = dist < 170 ? 2.4 : 1.05;
-                            ctx.beginPath();
+                            const dxm = x - smx, dym = y - smy;
+                            const r = (dxm * dxm + dym * dym) < 28900 ? 2.4 : 1.05;
+                            ctx.moveTo(x + r, y);
                             ctx.arc(x, y, r, 0, Math.PI * 2);
-                            ctx.fill();
                         }
                     }
+                    ctx.fill();
                 }
 
                 // ── LAYER E: Contact Converging Orbital Telemetry Arcs ──
@@ -6938,28 +7722,67 @@ window.__playHeroTitleSequence = function () {
         }
     }
 
-    // ── 2. Delegated Specular Light Rim on Cards (single listener, 0 scroll cost) ──
+    // ── 2. Delegated Specular Light Rim + 3D Card Glare (--gx, --gy) (rAF-throttled, 0 scroll cost) ──
     if (isFineDesktop && !prefersReduced) {
         const mainWrap = document.getElementById('main-wrapper');
         if (mainWrap) {
+            let rimRaf = 0, rimX = 0, rimY = 0, rimTarget = null;
+            let glareCard = null, glareRect = null;
             mainWrap.addEventListener('pointermove', (e) => {
-                const card = e.target.closest('.spec-card, .exp-card, .edu-card, #projects .project-content');
-                if (!card) return;
-                const r = card.getBoundingClientRect();
-                card.style.setProperty('--card-mx', `${(e.clientX - r.left).toFixed(0)}px`);
-                card.style.setProperty('--card-my', `${(e.clientY - r.top).toFixed(0)}px`);
+                rimX = e.clientX;
+                rimY = e.clientY;
+                rimTarget = e.target;
+                if (rimRaf) return;
+                rimRaf = requestAnimationFrame(() => {
+                    rimRaf = 0;
+                    const card = rimTarget?.closest?.('.spec-card, .exp-card, .experience-card, .edu-card, .cert-card, #projects .project-image-wrapper, #projects .project-content');
+                    if (!card) {
+                        glareCard = null;
+                        glareRect = null;
+                        return;
+                    }
+                    if (card !== glareCard || !glareRect) {
+                        glareCard = card;
+                        glareRect = card.getBoundingClientRect();
+                    }
+                    const r = glareRect;
+                    if (!r.width || !r.height) return;
+                    const lx = rimX - r.left;
+                    const ly = rimY - r.top;
+                    card.style.setProperty('--card-mx', `${lx.toFixed(0)}px`);
+                    card.style.setProperty('--card-my', `${ly.toFixed(0)}px`);
+                    const gx = Math.max(0, Math.min(100, (lx / r.width) * 100));
+                    const gy = Math.max(0, Math.min(100, (ly / r.height) * 100));
+                    card.style.setProperty('--gx', `${gx.toFixed(1)}%`);
+                    card.style.setProperty('--gy', `${gy.toFixed(1)}%`);
+                });
             }, { passive: true });
+            window.addEventListener('scroll', () => { glareRect = null; }, { passive: true });
+            window.addEventListener('resize', () => { glareRect = null; }, { passive: true });
         }
 
-        // ── 3. Magnetic Pull on Primary Hero CTAs & ⌘K Trigger ──
+        // ── 3. Magnetic Pull on Primary Hero CTAs & ⌘K Trigger (cached rect + rAF) ──
         document.querySelectorAll('.hero-cta--lux, .hero-cta--text, #cmd-palette-btn').forEach(btn => {
+            let btnRect = null, btnRaf = 0, bx = 0, by = 0;
+            btn.addEventListener('pointerenter', () => {
+                btnRect = btn.getBoundingClientRect();
+            }, { passive: true });
             btn.addEventListener('pointermove', (e) => {
-                const r = btn.getBoundingClientRect();
-                const dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 5.5;
-                const dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 4.5;
-                btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-            });
+                bx = e.clientX;
+                by = e.clientY;
+                if (btnRaf) return;
+                btnRaf = requestAnimationFrame(() => {
+                    btnRaf = 0;
+                    const r = btnRect || (btnRect = btn.getBoundingClientRect());
+                    if (!r.width || !r.height) return;
+                    const dx = ((bx - (r.left + r.width / 2)) / (r.width / 2)) * 5.5;
+                    const dy = ((by - (r.top + r.height / 2)) / (r.height / 2)) * 4.5;
+                    btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+                });
+            }, { passive: true });
             btn.addEventListener('pointerleave', () => {
+                btnRect = null;
+                if (btnRaf) { cancelAnimationFrame(btnRaf); btnRaf = 0; }
                 btn.style.transform = '';
             });
         });
@@ -7063,42 +7886,120 @@ window.__playHeroTitleSequence = function () {
         }, { threshold: 0.05 }).observe(contactSec);
     }
 
-    // ── 6. Chapter Rail Velocity Glow Pulse + Subtle Header Scroll Skew ──
+    // ── 6. Chapter Rail Velocity Glow Pulse + Kinetic Heading Momentum (--vel-skew, rAF-coalesced) ──
     const rail = document.getElementById('chapter-rail');
-    const skewHeaders = Array.from(document.querySelectorAll('.premium-header-wrapper .main-title')).filter(el => !el.closest('#projects'));
+    const skewHeaders = Array.from(document.querySelectorAll('h2.main-title, .premium-header-wrapper .main-title')).filter(el => !el.closest('#projects'));
     if (!prefersReduced) {
-        let lastY = window.scrollY, velTimer = null;
+        let lastY = window.scrollY, velTimer = null, velRaf = 0, latestDy = 0;
         window.addEventListener('scroll', () => {
-            const dy = window.scrollY - lastY;
+            latestDy = window.scrollY - lastY;
             lastY = window.scrollY;
-            if (rail) {
-                const scale = Math.min(1, 0.22 + Math.abs(dy) / 220);
-                rail.style.setProperty('--rail-vel', scale.toFixed(2));
-            }
-            const skew = Math.max(-2.6, Math.min(2.6, dy * 0.045));
-            for (let i = 0; i < skewHeaders.length; i++) {
-                skewHeaders[i].style.transform = `skewX(${(-skew).toFixed(2)}deg)`;
+            if (!velRaf) {
+                velRaf = requestAnimationFrame(() => {
+                    velRaf = 0;
+                    if (rail) {
+                        const scale = Math.min(1, 0.22 + Math.abs(latestDy) / 220);
+                        rail.style.setProperty('--rail-vel', scale.toFixed(2));
+                    }
+                    if (window.innerWidth >= 768) {
+                        const skew = Math.max(-2.2, Math.min(2.2, latestDy * 0.04));
+                        const val = `${(-skew).toFixed(2)}deg`;
+                        for (let i = 0; i < skewHeaders.length; i++) {
+                            skewHeaders[i].style.setProperty('--vel-skew', val);
+                        }
+                    }
+                });
             }
             clearTimeout(velTimer);
             velTimer = setTimeout(() => {
                 if (rail) rail.style.setProperty('--rail-vel', '0.2');
                 for (let i = 0; i < skewHeaders.length; i++) {
-                    skewHeaders[i].style.transform = '';
+                    skewHeaders[i].style.setProperty('--vel-skew', '0deg');
                 }
             }, 140);
         }, { passive: true });
     }
 
-    // ── 7. 3D Perspective Cover Tilt on Gallery Project Cards ──
+    // ── 6b. Dynamic Stage Lighting (--stage-accent) hover & mobile IO sync ──
+    const projStage = document.getElementById('projects');
+    if (projStage) {
+        const projCards = Array.from(projStage.querySelectorAll('.project-card[data-accent]'));
+        const setStageAccent = (accent) => {
+            if (accent) projStage.style.setProperty('--stage-accent', accent);
+        };
+        if (projCards.length > 0 && !projStage.style.getPropertyValue('--stage-accent')) {
+            setStageAccent(projCards[0].getAttribute('data-accent'));
+        }
+        projCards.forEach(card => {
+            card.addEventListener('pointerenter', () => setStageAccent(card.getAttribute('data-accent')), { passive: true });
+        });
+        if (typeof IntersectionObserver !== 'undefined') {
+            const stageIo = new IntersectionObserver((entries) => {
+                for (let i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                        setStageAccent(entries[i].target.getAttribute('data-accent'));
+                    }
+                }
+            }, { threshold: 0.45 });
+            projCards.forEach(card => stageIo.observe(card));
+        }
+    }
+
+    // ── 6c. Aperture Clip-Path Reveal (fail-safe IO, never leaves headings stuck hidden) ──
+    const apertureHeaders = Array.from(document.querySelectorAll('h2.main-title, .premium-header-wrapper .main-title'));
+    if (apertureHeaders.length > 0) {
+        if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+            apertureHeaders.forEach(h => h.classList.add('is-aperture-in'));
+        } else {
+            const apIo = new IntersectionObserver((entries) => {
+                for (let i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                        entries[i].target.classList.add('is-aperture-in');
+                        apIo.unobserve(entries[i].target);
+                    }
+                }
+            }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+            apertureHeaders.forEach(h => {
+                const r = h.getBoundingClientRect();
+                if (r.top < window.innerHeight * 1.05) {
+                    h.classList.add('is-aperture-in');
+                } else {
+                    apIo.observe(h);
+                }
+            });
+            // Final fail-safe after initial settle
+            setTimeout(() => {
+                apertureHeaders.forEach(h => {
+                    const r = h.getBoundingClientRect();
+                    if (r.top < window.innerHeight * 1.2) h.classList.add('is-aperture-in');
+                });
+            }, 1800);
+        }
+    }
+
+    // ── 7. 3D Perspective Cover Tilt on Gallery Project Cards (cached rect + rAF) ──
     if (isFineDesktop && !prefersReduced) {
         document.querySelectorAll('#projects .project-image-wrapper').forEach(cover => {
+            let coverRect = null, coverRaf = 0, cx = 0, cy = 0;
+            cover.addEventListener('pointerenter', () => {
+                coverRect = cover.getBoundingClientRect();
+            }, { passive: true });
             cover.addEventListener('pointermove', (e) => {
-                const r = cover.getBoundingClientRect();
-                const px = (e.clientX - r.left) / r.width - 0.5;
-                const py = (e.clientY - r.top) / r.height - 0.5;
-                cover.style.transform = `perspective(900px) rotateY(${(px * 9).toFixed(2)}deg) rotateX(${(-py * 7).toFixed(2)}deg) scale(1.02)`;
+                cx = e.clientX;
+                cy = e.clientY;
+                if (coverRaf) return;
+                coverRaf = requestAnimationFrame(() => {
+                    coverRaf = 0;
+                    const r = coverRect || (coverRect = cover.getBoundingClientRect());
+                    if (!r.width || !r.height) return;
+                    const px = (cx - r.left) / r.width - 0.5;
+                    const py = (cy - r.top) / r.height - 0.5;
+                    cover.style.transform = `perspective(900px) rotateY(${(px * 9).toFixed(2)}deg) rotateX(${(-py * 7).toFixed(2)}deg) scale(1.02)`;
+                });
             }, { passive: true });
             cover.addEventListener('pointerleave', () => {
+                coverRect = null;
+                if (coverRaf) { cancelAnimationFrame(coverRaf); coverRaf = 0; }
                 cover.style.transform = '';
             });
         });
@@ -7121,7 +8022,7 @@ window.__playHeroTitleSequence = function () {
     };
 
     const tickLensFps = (now) => {
-        if (!lensActive) { lensRaf = null; return; }
+        if (!lensActive || document.hidden) { lensRaf = null; return; }
         lensFrames++;
         if (now - lensLastTick >= 500) {
             if (tlhFps) tlhFps.textContent = `${Math.min(120, Math.round((lensFrames * 1000) / (now - lensLastTick)))} FPS`;
@@ -7130,6 +8031,14 @@ window.__playHeroTitleSequence = function () {
         }
         lensRaf = requestAnimationFrame(tickLensFps);
     };
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && lensActive && !lensRaf) {
+            lensFrames = 0;
+            lensLastTick = performance.now();
+            lensRaf = requestAnimationFrame(tickLensFps);
+        }
+    });
 
     window.__toggleTensorLens = (force) => {
         lensActive = typeof force === 'boolean' ? force : !lensActive;
@@ -7159,20 +8068,28 @@ window.__playHeroTitleSequence = function () {
         }
     });
 
+    let lensMoveRaf = 0, lensMx = 0, lensMy = 0, lensTarget = null;
     window.addEventListener('pointermove', (e) => {
         if (!lensActive) return;
-        const target = e.target?.closest?.('section, .project-content, .spec-card, .exp-card, .edu-card, .accordion-item') || e.target;
-        if (target && target !== lastXrayEl && target.nodeType === 1) {
-            clearXrayHighlight();
-            lastXrayEl = target;
-            lastXrayEl.setAttribute('data-xray-active', '1');
-        }
-        if (target && target.getBoundingClientRect) {
-            const r = target.getBoundingClientRect();
-            const idPart = target.id ? `#${target.id}` : (target.classList?.[0] ? `.${target.classList[0]}` : '');
-            if (tlhNode) tlhNode.textContent = `${target.tagName}${idPart}`;
-            const pct = __cachedMaxScroll > 0 ? Math.round((window.scrollY / __cachedMaxScroll) * 100) : 0;
-            if (tlhMeta) tlhMeta.textContent = `XY ${Math.round(e.clientX)},${Math.round(e.clientY)} · ${Math.round(r.width)}×${Math.round(r.height)} · ${String(pct).padStart(2, '0')}%`;
-        }
+        lensMx = e.clientX;
+        lensMy = e.clientY;
+        lensTarget = e.target;
+        if (lensMoveRaf) return;
+        lensMoveRaf = requestAnimationFrame(() => {
+            lensMoveRaf = 0;
+            const target = lensTarget?.closest?.('section, .project-content, .spec-card, .exp-card, .edu-card, .accordion-item') || lensTarget;
+            if (target && target !== lastXrayEl && target.nodeType === 1) {
+                clearXrayHighlight();
+                lastXrayEl = target;
+                lastXrayEl.setAttribute('data-xray-active', '1');
+            }
+            if (target && target.getBoundingClientRect) {
+                const r = target.getBoundingClientRect();
+                const idPart = target.id ? `#${target.id}` : (target.classList?.[0] ? `.${target.classList[0]}` : '');
+                if (tlhNode) tlhNode.textContent = `${target.tagName}${idPart}`;
+                const pct = __cachedMaxScroll > 0 ? Math.round((window.scrollY / __cachedMaxScroll) * 100) : 0;
+                if (tlhMeta) tlhMeta.textContent = `XY ${Math.round(lensMx)},${Math.round(lensMy)} · ${Math.round(r.width)}×${Math.round(r.height)} · ${String(pct).padStart(2, '0')}%`;
+            }
+        });
     }, { passive: true });
 })();

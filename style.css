@@ -7,6 +7,8 @@
     --accent-soft: #CBA365;
     --glass-bg: rgba(14, 15, 22, 0.78);
     --glass-border: rgba(212, 175, 106, 0.24);
+    --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 [data-theme='light'] {
@@ -148,28 +150,14 @@ html {
 .scroll-progress::after {
     content: '';
     position: absolute;
-    right: 0;
-    top: 50%;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    transform: translate(50%, -50%);
-    background: radial-gradient(circle, #FFF3D6 0%, var(--accent) 55%, transparent 100%);
-    box-shadow: 0 0 12px var(--accent);
-    opacity: 0.9;
-}
-
-.scroll-progress::after {
-    content: '';
-    position: absolute;
     right: -1px;
     top: 50%;
     transform: translateY(-50%);
-    width: 14px;
+    width: 12px;
     height: 4px;
     border-radius: 999px;
-    background: radial-gradient(circle, rgba(235, 233, 225, 0.95) 0%, rgba(203, 163, 101, 0.6) 45%, transparent 100%);
-    filter: blur(1px);
+    background: radial-gradient(circle, rgba(255, 243, 214, 0.96) 0%, rgba(212, 175, 106, 0.68) 48%, transparent 100%);
+    box-shadow: 0 0 10px rgba(212, 175, 106, 0.55);
     pointer-events: none;
 }
 
@@ -1253,10 +1241,6 @@ body::before {
     }
 }
 
-[data-theme='light'] .pk-trigger-label strong {
-    color: #AD6C4A;
-}
-
 /* Expandable Refined Chat Drawer */
 .pk-drawer {
     width: min(390px, calc(100vw - 32px));
@@ -1264,12 +1248,10 @@ body::before {
     display: flex;
     flex-direction: column;
     border-radius: 18px;
-    border: 1px solid rgba(235, 233, 225, 0.14);
-    background: rgba(11, 13, 20, 0.94);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    color: #EBE9E1;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 28px 72px rgba(0, 0, 0, 0.52);
+    border: 1px solid rgba(212, 175, 106, 0.24);
+    background: rgba(11, 13, 20, 0.96);
+    color: #F5EFE4;
+    box-shadow: inset 0 1px 0 rgba(255, 244, 218, 0.14), 0 28px 72px rgba(0, 0, 0, 0.54);
     overflow: hidden;
 }
 
@@ -2345,9 +2327,7 @@ body::before {
     max-height: calc(100vh - 104px);
     transform-origin: bottom left;
     animation: pk-spring-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 28px 76px rgba(0, 0, 0, 0.54);
+    box-shadow: inset 0 1px 0 rgba(255, 244, 218, 0.14), 0 28px 76px rgba(0, 0, 0, 0.56);
 }
 
 [data-theme='light'] .pk-drawer {
@@ -2900,11 +2880,6 @@ html.intro-skip #apex-preloader {
     pointer-events: auto;
     touch-action: pan-y;
     display: block;
-    transition: filter 0.45s ease;
-}
-
-[data-theme='light'] .hero-canvas {
-    filter: drop-shadow(0 8px 18px rgba(74, 53, 44, 0.14));
 }
 
 .content.hero-kayzee-content {
@@ -2937,7 +2912,7 @@ html.intro-skip #apex-preloader {
 
 .hero-wordmark-spacer {
     width: 100%;
-    height: clamp(118px, 22vw, 230px);
+    height: clamp(122px, 19.5vw, 255px);
     pointer-events: none;
 }
 
@@ -2971,6 +2946,17 @@ html.intro-skip #apex-preloader {
 .hero-status-line .status-dot {
     width: 6px;
     height: 6px;
+}
+
+@media (max-width: 520px) {
+    .hero-status-line {
+        font-size: 0.56rem;
+        letter-spacing: 0.09em;
+        gap: 0.42rem;
+        justify-content: center;
+        white-space: nowrap;
+        max-width: calc(100vw - 24px);
+    }
 }
 
 /* Beveled Luxury Hero CTA Pills (Dark Smoked Obsidian / Light Ivory Porcelain) */
@@ -5602,6 +5588,9 @@ button {
     aspect-ratio: 1 / 1;
     min-height: 280px;
     display: block;
+    /* Soft radial vignette melts the Three.js canvas edges seamlessly into the atmosphere */
+    -webkit-mask-image: radial-gradient(circle at center, #000 54%, rgba(0, 0, 0, 0.62) 72%, transparent 94%);
+    mask-image: radial-gradient(circle at center, #000 54%, rgba(0, 0, 0, 0.62) 72%, transparent 94%);
 }
 
 /* ── Responsive ──────────────────────────────────── */
@@ -5827,7 +5816,29 @@ button {
     }
 
     .project-image-wrapper::after {
-        background: linear-gradient(to top, var(--bg-base) 0%, transparent 100%) !important;
+        display: none !important;
+    }
+
+    #projects .project-card,
+    #projects .project-content,
+    #projects .project-details,
+    #projects .massive-title,
+    #projects .panel-subtitle,
+    #projects .panel-desc,
+    #projects .panel-tech-pills,
+    #projects .project-schematic,
+    #projects .project-links,
+    #projects .action-btn {
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    #projects .project-content {
+        background: rgba(11, 13, 20, 0.96);
+    }
+
+    [data-theme='light'] #projects .project-content {
+        background: rgba(252, 249, 243, 0.97);
     }
 
     .project-meta-rail {
@@ -5955,10 +5966,6 @@ button {
         padding-left: 20px;
         padding-right: 20px;
         margin: 2.5rem auto 4rem auto !important;
-    }
-
-    .timeline-svg {
-        display: none !important;
     }
 
     .timeline-nodes {
@@ -6099,7 +6106,7 @@ button {
 
 .remarkable-morph {
     display: inline-block;
-    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: color 0.4s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .remarkable-morph:hover {
@@ -6131,11 +6138,17 @@ button {
 }
 
 .editorial-topbar.is-scrolled {
-    background: linear-gradient(to bottom, var(--bg-base) 65%, transparent);
+    background: rgba(7, 8, 12, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: rgba(212, 175, 106, 0.14);
 }
 
 [data-theme='light'] .editorial-topbar.is-scrolled {
-    background: linear-gradient(to bottom, var(--bg-base) 65%, transparent);
+    background: rgba(246, 241, 233, 0.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: rgba(181, 107, 80, 0.16);
 }
 
 .topbar-left {
@@ -6888,8 +6901,8 @@ body.locked { overflow: hidden !important; }
 .edu-card,
 .accordion-item,
 .project-content {
-    background: rgba(10, 12, 18, 0.88);
-    border: 1px solid rgba(235, 233, 225, 0.10);
+    background: rgba(11, 13, 20, 0.90);
+    border: 1px solid rgba(212, 175, 106, 0.16);
 }
 
 .about-content {
@@ -6918,13 +6931,15 @@ body.locked { overflow: hidden !important; }
 [data-theme='light'] .edu-card,
 [data-theme='light'] .accordion-item,
 [data-theme='light'] .project-content {
-    background: rgba(247, 243, 235, 0.94);
-    border-color: rgba(28, 27, 26, 0.12);
-    color: #171614;
+    background: rgba(252, 249, 243, 0.94);
+    border-color: rgba(181, 107, 80, 0.18);
+    color: #231F1D;
 }
 
 [data-theme='light'] .about-content {
-    box-shadow: 0 0 48px rgba(244, 241, 234, 0.65);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 20px 52px -18px rgba(74, 53, 44, 0.12);
 }
 
 [data-theme='light'] .about-text,
@@ -6934,7 +6949,7 @@ body.locked { overflow: hidden !important; }
 [data-theme='light'] .massive-title,
 [data-theme='light'] .panel-subtitle,
 [data-theme='light'] .panel-desc {
-    color: #171614;
+    color: #231F1D;
 }
 
 /* Crisp Light Mode contrast for Voice Flow capsule & Tour pill */
@@ -6968,7 +6983,6 @@ body.locked { overflow: hidden !important; }
 .project-content.tilt-3d-active,
 .exp-card.tilt-3d-active {
     transform-style: preserve-3d;
-    will-change: transform;
 }
 
 .tilt-3d-card {
@@ -6980,10 +6994,10 @@ body.locked { overflow: hidden !important; }
     position: relative;
     transform: perspective(1100px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform;
 }
 
 .tilt-3d-card.is-tilting {
+    will-change: transform;
     transition: transform 0.06s linear;
 }
 
@@ -9011,13 +9025,17 @@ html.is-tensor-lens[data-theme='light'] .topbar-lens-btn {
 
 .premium-header-wrapper .main-title {
     transform-origin: center bottom;
-    will-change: transform, opacity;
 }
 
 /* 3D Perspective Stage on Project Covers & Floating Preview Cards */
 #projects .project-image-wrapper {
     transform-style: preserve-3d;
-    will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #projects .project-image-wrapper:hover {
+        will-change: transform;
+    }
 }
 
 .pi-hover-preview,
@@ -9316,5 +9334,894 @@ html.is-tensor-lens .tensor-lens-hud {
     .project-card:hover .project-schematic::after,
     .cs-backdrop:not([hidden]) .cs-arch::after {
         animation: none !important;
+    }
+}
+
+/* ============================================================
+   PK AGENT: MULTILINGUAL PILL, TTS TOGGLE & WISPR FLOW VOICE UI
+   ============================================================ */
+.pk-context-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    flex-shrink: 0;
+}
+
+.pk-lang-pill {
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 106, 0.34);
+    background: rgba(212, 175, 106, 0.09);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.54rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.pk-lang-pill:hover {
+    border-color: var(--accent);
+    background: rgba(212, 175, 106, 0.18);
+}
+
+.pk-tts-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pk-tts-btn svg {
+    fill: none !important;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    display: block;
+}
+
+.pk-tts-btn .tts-icon--on { display: none; }
+.pk-tts-btn .tts-icon--off { display: block; }
+.pk-tts-btn.is-active .tts-icon--on { display: block; }
+.pk-tts-btn.is-active .tts-icon--off { display: none; }
+
+.pk-tts-btn:hover,
+.pk-tts-btn.is-active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(212, 175, 106, 0.14);
+}
+
+.pk-tts-btn.is-speaking {
+    background: var(--accent);
+    color: #0B0D14;
+    animation: pk-mic-pulse 1.25s ease-out infinite;
+}
+
+[data-theme='light'] .pk-tts-btn.is-speaking {
+    color: #FBF8F2;
+    animation-name: pk-mic-pulse-light;
+}
+
+/* Wispr Flow Live Waveform Dictation Bar */
+.pk-voice-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0 0.75rem 0.45rem;
+    padding: 0.48rem 0.72rem;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 106, 0.42);
+    background: rgba(16, 18, 28, 0.94);
+    color: #F5EFE4;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    animation: pk-msg-lift 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pk-voice-bar[hidden] {
+    display: none !important;
+}
+
+[data-theme='light'] .pk-voice-bar {
+    background: rgba(250, 245, 236, 0.98);
+    border-color: rgba(176, 82, 52, 0.45);
+    color: #1C1B1A;
+}
+
+.pk-wf-bars {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.pk-wf-bars i {
+    display: block;
+    width: 2.5px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: pk-wf-pulse 0.72s ease-in-out infinite alternate;
+}
+
+.pk-wf-bars i:nth-child(2) { animation-delay: 0.12s; }
+.pk-wf-bars i:nth-child(3) { animation-delay: 0.24s; }
+.pk-wf-bars i:nth-child(4) { animation-delay: 0.36s; }
+.pk-wf-bars i:nth-child(5) { animation-delay: 0.48s; }
+
+@keyframes pk-wf-pulse {
+    0% { height: 4px; opacity: 0.55; }
+    100% { height: 15px; opacity: 1; }
+}
+
+.pk-voice-status {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+    opacity: 0.9;
+}
+
+.pk-voice-langs {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 106, 0.24);
+    flex-shrink: 0;
+}
+
+.pk-vlang-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.52rem;
+    letter-spacing: 0.06em;
+    padding: 0.16rem 0.38rem;
+    border-radius: 999px;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: background-color 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+}
+
+.pk-vlang-btn.is-active {
+    background: var(--accent);
+    color: #0B0D14;
+    opacity: 1;
+    font-weight: 600;
+}
+
+.pk-voice-cancel {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+    opacity: 0.68;
+}
+
+.pk-voice-cancel:hover {
+    opacity: 1;
+    color: var(--accent);
+}
+
+/* Composer Mic Button */
+.pk-mic-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: transparent;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+
+.pk-mic-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.pk-mic-btn.is-listening {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #090B11;
+    animation: pk-mic-pulse 1.3s ease-out infinite;
+}
+
+@keyframes pk-mic-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(212, 175, 106, 0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(212, 175, 106, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(212, 175, 106, 0); }
+}
+
+[data-theme='light'] .pk-mic-btn.is-listening {
+    color: #FBF8F2;
+    animation-name: pk-mic-pulse-light;
+}
+
+@keyframes pk-mic-pulse-light {
+    0% { box-shadow: 0 0 0 0 rgba(176, 82, 52, 0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(176, 82, 52, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(176, 82, 52, 0); }
+}
+
+@media (max-width: 640px) {
+    .pk-context-strip {
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+    .pk-voice-status {
+        font-size: 0.54rem;
+    }
+}
+
+/* PK Agent Neural Status Orb + Per-Message Micro-Toolbar */
+.pk-agent.is-thinking .pk-monogram,
+.pk-agent.is-speaking .pk-monogram,
+.pk-agent.is-listening .pk-monogram {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 0 rgba(212, 175, 106, 0.45);
+    animation: pk-mic-pulse 1.25s ease-out infinite;
+}
+
+[data-theme='light'] .pk-agent.is-thinking .pk-monogram,
+[data-theme='light'] .pk-agent.is-speaking .pk-monogram,
+[data-theme='light'] .pk-agent.is-listening .pk-monogram {
+    animation-name: pk-mic-pulse-light;
+}
+
+.pk-msg-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    margin-top: 0.42rem;
+    padding-top: 0.34rem;
+    border-top: 1px dashed rgba(212, 175, 106, 0.16);
+    opacity: 0.62;
+    transition: opacity 0.2s ease;
+}
+
+.pk-msg--bot:hover .pk-msg-tools {
+    opacity: 1;
+}
+
+.pk-tool-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.54rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.38rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.pk-tool-btn:hover {
+    color: var(--accent);
+    background: rgba(212, 175, 106, 0.1);
+}
+
+.pk-voice-notice {
+    margin-top: 0.38rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.54rem;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    opacity: 0.85;
+}
+
+/* ============================================================
+   PK AGENT — QUIET-LUXURY STUDIO ELEVATION
+   Obsidian Dark & Warm Alabaster Light | Apple/Linear/Raycast Craft
+   ============================================================ */
+#pk-drawer {
+    border-radius: 20px !important;
+    background: linear-gradient(168deg, rgba(16, 19, 29, 0.985) 0%, rgba(9, 10, 16, 0.99) 100%) !important;
+    border: 1px solid rgba(212, 175, 106, 0.24) !important;
+    box-shadow:
+        0 34px 82px -18px rgba(0, 0, 0, 0.78),
+        0 12px 28px -8px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 244, 218, 0.14) !important;
+    transform-origin: bottom left;
+}
+
+#pk-drawer:not([hidden]) {
+    animation: pk-drawer-spring 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pk-drawer-spring {
+    from { opacity: 0; transform: translateY(14px) scale(0.965); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+[data-theme='light'] #pk-drawer {
+    background: linear-gradient(168deg, rgba(253, 250, 245, 0.99) 0%, rgba(244, 238, 228, 0.99) 100%) !important;
+    border-color: rgba(176, 82, 52, 0.26) !important;
+    box-shadow:
+        0 30px 70px -18px rgba(42, 28, 20, 0.28),
+        0 10px 24px -8px rgba(42, 28, 20, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+#pk-drawer .pk-head {
+    padding: 0.95rem 1rem 0.85rem !important;
+    background: linear-gradient(180deg, rgba(212, 175, 106, 0.06) 0%, transparent 100%) !important;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.14) !important;
+}
+
+[data-theme='light'] #pk-drawer .pk-head {
+    background: linear-gradient(180deg, rgba(176, 82, 52, 0.055) 0%, transparent 100%) !important;
+    border-bottom-color: rgba(176, 82, 52, 0.14) !important;
+}
+
+#pk-drawer .pk-monogram {
+    border-radius: 10px !important;
+    border: 1px solid rgba(212, 175, 106, 0.42) !important;
+    background: radial-gradient(circle at 30% 25%, rgba(212, 175, 106, 0.22), rgba(14, 16, 24, 0.9)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 244, 218, 0.22) !important;
+}
+
+[data-theme='light'] #pk-drawer .pk-monogram {
+    border-color: rgba(176, 82, 52, 0.38) !important;
+    background: radial-gradient(circle at 30% 25%, rgba(176, 82, 52, 0.18), rgba(252, 248, 240, 0.98)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+#pk-drawer .pk-name {
+    font-family: 'Instrument Serif', Georgia, serif !important;
+    font-size: 1.12rem !important;
+    letter-spacing: 0.01em !important;
+    font-weight: 400 !important;
+}
+
+/* Tailored Editorial Message Bubbles */
+#pk-drawer .pk-msg--bot {
+    position: relative;
+    border-radius: 14px 14px 14px 4px !important;
+    border: 1px solid rgba(212, 175, 106, 0.16) !important;
+    border-left: 2px solid var(--accent) !important;
+    background: rgba(255, 255, 255, 0.032) !important;
+    padding: 0.78rem 0.92rem 0.62rem !important;
+    line-height: 1.56 !important;
+    font-size: 0.81rem !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+[data-theme='light'] #pk-drawer .pk-msg--bot {
+    background: rgba(255, 255, 255, 0.72) !important;
+    border-color: rgba(176, 82, 52, 0.18) !important;
+    border-left-color: var(--accent) !important;
+    box-shadow: 0 4px 14px -6px rgba(42, 28, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+#pk-drawer .pk-msg--user {
+    border-radius: 14px 14px 4px 14px !important;
+    background: linear-gradient(135deg, rgba(212, 175, 106, 0.2), rgba(212, 175, 106, 0.1)) !important;
+    border: 1px solid rgba(212, 175, 106, 0.34) !important;
+    padding: 0.64rem 0.9rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1.48 !important;
+}
+
+[data-theme='light'] #pk-drawer .pk-msg--user {
+    background: linear-gradient(135deg, rgba(176, 82, 52, 0.14), rgba(176, 82, 52, 0.07)) !important;
+    border-color: rgba(176, 82, 52, 0.3) !important;
+    color: #1C1B1A !important;
+}
+
+/* Precision Floating Input Composer */
+#pk-drawer .pk-composer {
+    margin: 0.5rem 0.75rem 0.78rem !important;
+    padding: 0.34rem 0.38rem 0.34rem 0.95rem !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(212, 175, 106, 0.24) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    gap: 0.42rem !important;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease !important;
+}
+
+#pk-drawer .pk-composer:focus-within {
+    border-color: var(--accent) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.12) !important;
+}
+
+[data-theme='light'] #pk-drawer .pk-composer {
+    background: rgba(255, 255, 255, 0.86) !important;
+    border-color: rgba(176, 82, 52, 0.24) !important;
+}
+
+[data-theme='light'] #pk-drawer .pk-composer:focus-within {
+    box-shadow: 0 0 0 3px rgba(176, 82, 52, 0.12) !important;
+}
+
+#pk-drawer .pk-send-btn {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: var(--accent) !important;
+    color: #090B11 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 12px rgba(212, 175, 106, 0.28) !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease !important;
+}
+
+[data-theme='light'] #pk-drawer .pk-send-btn {
+    color: #FBF8F2 !important;
+    box-shadow: 0 4px 12px rgba(176, 82, 52, 0.26) !important;
+}
+
+#pk-drawer .pk-send-btn:hover {
+    transform: translateY(-1px) scale(1.04) !important;
+    filter: brightness(1.06);
+}
+
+#pk-drawer .pk-send-btn:active {
+    transform: scale(0.94) !important;
+}
+
+/* Tactile Chips & Metric Badges */
+#pk-drawer .pk-chip,
+#pk-drawer .pk-action-pill {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+#pk-drawer .pk-chip:hover,
+#pk-drawer .pk-action-pill:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent) !important;
+    background: rgba(212, 175, 106, 0.14) !important;
+}
+
+[data-theme='light'] #pk-drawer .pk-chip:hover,
+[data-theme='light'] #pk-drawer .pk-action-pill:hover {
+    background: rgba(176, 82, 52, 0.12) !important;
+}
+
+#pk-drawer .pk-metric-badge {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.56rem !important;
+    letter-spacing: 0.06em !important;
+    border: 1px solid rgba(212, 175, 106, 0.3) !important;
+    background: rgba(212, 175, 106, 0.09) !important;
+    color: var(--accent) !important;
+}
+
+/* ============================================================
+   FINAL EDITORIAL LUXURY & 390px MOBILE POLISH
+   Cohesive bevels, crisp light/dark ink contrast & zero overflow
+   ============================================================ */
+
+/* Unified hairline-accent bevel on key editorial cards */
+.exp-card,
+.edu-card,
+#skill-inspector,
+#projects .project-content {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 244, 218, 0.14),
+        0 20px 48px -18px rgba(0, 0, 0, 0.62);
+}
+
+[data-theme='light'] .exp-card,
+[data-theme='light'] .edu-card,
+[data-theme='light'] #skill-inspector,
+[data-theme='light'] #projects .project-content {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 18px 42px -20px rgba(74, 53, 44, 0.14);
+}
+
+/* Crisp light-mode contrast on certification pills & footer chrome */
+[data-theme='light'] .cert-issuer-pill {
+    border-color: rgba(181, 107, 80, 0.28);
+    color: #9E5238;
+    background: rgba(255, 252, 247, 0.92);
+}
+
+[data-theme='light'] .footer-status-badge {
+    border-color: rgba(181, 107, 80, 0.28);
+    background: rgba(255, 252, 247, 0.92);
+    color: #231F1D;
+}
+
+[data-theme='light'] .scramble-link:hover {
+    color: #9E5238;
+}
+
+/* 390px Mobile Precision Tuning (breathing room, type scale, zero overflow) */
+@media (max-width: 420px) {
+    .editorial-topbar {
+        padding: 0.78rem 0.95rem;
+    }
+
+    .topbar-right {
+        gap: 6px;
+    }
+
+    .hero-role-eyebrow {
+        font-size: 0.64rem;
+        letter-spacing: 0.18em;
+    }
+
+    .hero-tagline {
+        font-size: 0.9rem;
+        line-height: 1.5;
+        padding-inline: 0.35rem;
+    }
+
+    .hero-cta--lux,
+    .hero-cta--text {
+        padding: 11px 22px;
+        font-size: 0.68rem;
+        width: auto;
+        justify-content: center;
+    }
+
+    .projects-section-header {
+        padding: 0 5vw !important;
+    }
+
+    .projects-header-row {
+        gap: 0.75rem;
+    }
+
+    .view-toggle-btn {
+        padding: 0.3rem 0.72rem;
+        font-size: 0.6rem;
+    }
+
+    #projects .project-content {
+        padding: 16px;
+        gap: 1rem !important;
+    }
+
+    .accordion-header {
+        padding: 1.35rem 0.35rem 1.35rem 2rem;
+        gap: 0.85rem;
+    }
+
+    .accordion-header::before {
+        top: 1.62rem;
+        font-size: 0.64rem;
+    }
+
+    .accordion-icon {
+        font-size: 1.55rem;
+        flex-shrink: 0;
+    }
+
+    .footer-meta {
+        gap: 1rem 1.5rem;
+        font-size: 0.66rem;
+    }
+
+    .footer-signature {
+        font-size: clamp(1.55rem, 6.8vw, 2.2rem);
+    }
+
+    .edu-card-stats {
+        gap: 0.85rem 1.4rem;
+    }
+}
+
+/* ============================================================
+   ROUND 2: AWWWARDS 2025/2026 SOTD CINEMATIC UPGRADE
+   1. 35mm Editorial Film-Grain Overlay (pure CSS, zero JS/rAF)
+   2. Rotating Liquid-Metal Conic Hairline Borders (@property --lux-angle)
+   3. Cursor-Tracked 3D Specular Card Glare (--gx / --gy)
+   4. Dynamic Project Stage Lighting (--stage-accent)
+   5. Aperture Clip-Path Reveals & Velocity Heading Momentum (--vel-skew)
+   ============================================================ */
+
+/* 1. 35mm Editorial Film-Grain Overlay (pre-baked 64x64 grayscale PNG, zero SVG filter rasterization) */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.032;
+    contain: strict;
+    transform: translateZ(0);
+    background-image: url("data:image/png;base64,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");
+    background-repeat: repeat;
+    background-size: 64px 64px;
+}
+
+[data-theme='light'] body::after {
+    opacity: 0.024;
+}
+
+/* 2. Rotating Liquid-Metal Conic Borders (@property --lux-angle) */
+@property --lux-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes lux-conic-spin {
+    to {
+        --lux-angle: 360deg;
+    }
+}
+
+.hero-cta--primary,
+.hero-cta--lux {
+    position: relative;
+}
+
+.hero-cta--primary::after,
+.hero-cta--lux::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.2px;
+    background: conic-gradient(
+        from var(--lux-angle),
+        rgba(212, 175, 106, 0.14) 0deg,
+        rgba(255, 243, 214, 0.85) 56deg,
+        rgba(212, 175, 106, 0.18) 128deg,
+        rgba(212, 175, 106, 0.06) 240deg,
+        rgba(255, 236, 196, 0.6) 310deg,
+        rgba(212, 175, 106, 0.14) 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.82;
+    transition: opacity 0.35s ease;
+}
+
+.hero-cta--primary:hover::after,
+.hero-cta--primary:focus-visible::after,
+.hero-cta--lux:hover::after,
+.hero-cta--lux:focus-visible::after {
+    opacity: 1;
+    animation: lux-conic-spin 6.5s linear infinite;
+}
+
+[data-theme='light'] .hero-cta--primary::after,
+[data-theme='light'] .hero-cta--lux::after {
+    background: conic-gradient(
+        from var(--lux-angle),
+        rgba(181, 107, 80, 0.12) 0deg,
+        rgba(214, 146, 118, 0.88) 58deg,
+        rgba(181, 107, 80, 0.18) 132deg,
+        rgba(181, 107, 80, 0.06) 245deg,
+        rgba(181, 107, 80, 0.58) 312deg,
+        rgba(181, 107, 80, 0.12) 360deg
+    );
+}
+
+/* Hover rotating metallic rim on cards */
+#projects .project-card .project-content,
+.edu-card,
+.exp-card,
+.experience-card,
+.cert-card {
+    position: relative;
+}
+
+#projects .project-card:hover .project-content::after,
+.edu-card:hover::after,
+.experience-card:hover::after,
+.cert-card:hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+        from var(--lux-angle),
+        rgba(212, 175, 106, 0.08) 0deg,
+        rgba(255, 240, 204, 0.72) 52deg,
+        rgba(212, 175, 106, 0.10) 135deg,
+        rgba(212, 175, 106, 0.04) 260deg,
+        rgba(212, 175, 106, 0.42) 320deg,
+        rgba(212, 175, 106, 0.08) 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 4;
+    animation: lux-conic-spin 7.5s linear infinite;
+}
+
+[data-theme='light'] #projects .project-card:hover .project-content::after,
+[data-theme='light'] .edu-card:hover::after,
+[data-theme='light'] .experience-card:hover::after,
+[data-theme='light'] .cert-card:hover::after {
+    background: conic-gradient(
+        from var(--lux-angle),
+        rgba(181, 107, 80, 0.08) 0deg,
+        rgba(196, 126, 98, 0.72) 52deg,
+        rgba(181, 107, 80, 0.10) 135deg,
+        rgba(181, 107, 80, 0.04) 260deg,
+        rgba(181, 107, 80, 0.44) 320deg,
+        rgba(181, 107, 80, 0.08) 360deg
+    );
+}
+
+/* 3. 3D Specular Card Glare Surface (--gx / --gy) */
+#projects .project-image-wrapper {
+    position: relative;
+}
+
+#projects .project-image-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    background: radial-gradient(
+        340px circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 246, 224, 0.24) 0%,
+        rgba(212, 175, 106, 0.09) 34%,
+        transparent 68%
+    );
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='light'] #projects .project-image-wrapper::before {
+    background: radial-gradient(
+        340px circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.46) 0%,
+        rgba(181, 107, 80, 0.10) 36%,
+        transparent 70%
+    );
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #projects .project-image-wrapper:hover::before {
+        opacity: 1;
+    }
+
+    .exp-card::before,
+    .edu-card::before,
+    .experience-card::before,
+    .cert-card::before {
+        background: radial-gradient(
+            360px circle at var(--gx, var(--card-mx, 50%)) var(--gy, var(--card-my, 50%)),
+            rgba(212, 175, 106, 0.13) 0%,
+            rgba(255, 244, 218, 0.05) 35%,
+            transparent 66%
+        );
+    }
+
+    [data-theme='light'] .exp-card::before,
+    [data-theme='light'] .edu-card::before,
+    [data-theme='light'] .experience-card::before,
+    [data-theme='light'] .cert-card::before {
+        background: radial-gradient(
+            360px circle at var(--gx, var(--card-mx, 50%)) var(--gy, var(--card-my, 50%)),
+            rgba(255, 255, 255, 0.34) 0%,
+            rgba(181, 107, 80, 0.10) 38%,
+            transparent 68%
+        );
+    }
+}
+
+/* 4. Dynamic Project Stage Lighting Surface (--stage-accent) */
+#projects.projects-wrapper {
+    --stage-accent: rgba(212, 175, 106, 0.14);
+}
+
+#projects.projects-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    contain: layout style paint;
+    transform: translateZ(0);
+    background:
+        radial-gradient(ellipse 68% 58% at 32% 52%, var(--stage-accent) 0%, transparent 72%),
+        radial-gradient(ellipse 42% 38% at 78% 24%, color-mix(in srgb, var(--stage-accent) 55%, transparent) 0%, transparent 74%);
+    transition: background 0.9s ease, opacity 0.9s ease;
+    opacity: 0.92;
+}
+
+[data-theme='light'] #projects.projects-wrapper::before {
+    opacity: 0.52;
+}
+
+/* 5. Aperture Clip-Path Reveals & Scroll-Velocity Typography Momentum */
+.premium-header-wrapper .main-title {
+    transform: perspective(900px) skewY(var(--vel-skew, 0deg));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.premium-header-wrapper.is-aperture-pending .main-title {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transform: perspective(900px) translateY(20px) rotateX(12deg);
+}
+
+.premium-header-wrapper.is-aperture-in .main-title {
+    clip-path: inset(0 0 0% 0);
+    opacity: 1;
+    transform: perspective(900px) skewY(var(--vel-skew, 0deg));
+}
+
+section h2 {
+    transform: skewY(var(--vel-skew, 0deg));
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tactile Press Feedback & Focus-Visible Luxury Rings */
+.hero-cta:active,
+.action-btn:active,
+.view-toggle-btn:active,
+.reel-dot:active,
+.dossier-btn:active {
+    transform: scale(0.97);
+    transition: transform 0.12s var(--ease-cinema);
+}
+
+.hero-cta:focus-visible,
+.action-btn:focus-visible,
+.view-toggle-btn:focus-visible,
+.reel-dot:focus-visible,
+.dossier-btn:focus-visible,
+.topbar-cmd-btn:focus-visible,
+.topbar-sound-btn:focus-visible,
+.topbar-theme-btn:focus-visible,
+.topbar-menu-btn:focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Reduced motion safety for all Round 2 effects */
+@media (prefers-reduced-motion: reduce) {
+    .hero-cta--primary::after,
+    .hero-cta--lux::after,
+    #projects .project-card:hover .project-content::after,
+    .edu-card:hover::after,
+    .experience-card:hover::after,
+    .cert-card:hover::after {
+        animation: none !important;
+    }
+
+    .premium-header-wrapper.is-aperture-pending .main-title,
+    .premium-header-wrapper.is-aperture-in .main-title,
+    section h2 {
+        clip-path: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
     }
 }
