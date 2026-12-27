@@ -5918,8 +5918,9 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
             if (!raw || window.innerWidth < 768 || currentMode !== 'compact') return;
             const sz = JSON.parse(raw);
             if (sz && sz.w && sz.h) {
+                const maxSafeH = Math.max(320, window.innerHeight - 176);
                 drawer.style.width = `${Math.max(340, Math.min(900, sz.w))}px`;
-                drawer.style.height = `${Math.max(380, Math.min(window.innerHeight * 0.92, sz.h))}px`;
+                drawer.style.height = `${Math.max(320, Math.min(maxSafeH, sz.h))}px`;
             }
         } catch {}
     }
@@ -5952,8 +5953,9 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
 
         window.addEventListener('pointermove', (e) => {
             if (!dragging) return;
+            const maxSafeH = Math.max(320, window.innerHeight - 176);
             nextW = Math.max(340, Math.min(900, startW + (e.clientX - startX)));
-            nextH = Math.max(380, Math.min(window.innerHeight * 0.92, startH + (startY - e.clientY)));
+            nextH = Math.max(320, Math.min(maxSafeH, startH + (startY - e.clientY)));
             if (!rafPending) {
                 rafPending = true;
                 requestAnimationFrame(() => {
@@ -6047,9 +6049,21 @@ if (typeof THREE !== 'undefined') window.__initCinema3D();
         if (isListening) stopVoice(true);
         stopSpeech();
         isOpen = false;
+        // Always exit fullscreen/workspace shell on close so the PK revisit trigger stays visible & clickable
+        if (currentMode !== 'compact' || root.classList.contains('is-fullscreen')) {
+            currentMode = 'compact';
+            drawer.setAttribute('data-mode', 'compact');
+            root.classList.remove('is-fullscreen');
+            if (exitFullBtn) exitFullBtn.hidden = true;
+            modeBtns.forEach(b => b.classList.toggle('is-active-mode', b.getAttribute('data-pk-mode') === 'compact'));
+            drawer.style.width = '';
+            drawer.style.height = '';
+            restoreSavedSize();
+        }
         root.classList.remove('is-open');
         trigger.setAttribute('aria-expanded', 'false');
         drawer.hidden = true;
+        syncCompactCapsule();
         if (restoreFocus && trigger) trigger.focus();
     }
 

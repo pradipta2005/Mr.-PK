@@ -2316,7 +2316,7 @@ body::before {
    PK STUDIO WORKSPACE: RESIZABLE, WIDE, FULLSCREEN 2-COL MODE
    ============================================================ */
 .pk-agent {
-    z-index: 120;
+    z-index: 10050;
 }
 
 .pk-drawer {
@@ -2324,7 +2324,8 @@ body::before {
     width: 390px;
     height: 520px;
     max-width: calc(100vw - 32px);
-    max-height: calc(100vh - 104px);
+    max-height: min(560px, calc(100vh - 176px));
+    max-height: min(560px, calc(100dvh - 176px));
     transform-origin: bottom left;
     animation: pk-spring-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: inset 0 1px 0 rgba(255, 244, 218, 0.14), 0 28px 76px rgba(0, 0, 0, 0.56);
@@ -2341,7 +2342,8 @@ body::before {
 
 .pk-drawer[data-mode='wide'] {
     width: min(680px, 92vw);
-    height: min(76vh, 680px);
+    height: min(72vh, calc(100vh - 176px), 660px);
+    height: min(72dvh, calc(100dvh - 176px), 660px);
 }
 
 #pk-agent.is-fullscreen {
@@ -2413,6 +2415,11 @@ body::before {
 
 [data-theme='light'] .pk-inline-link:hover {
     color: #171614;
+}
+
+/* Guarantee the PK revisit trigger is always clickable whenever not in fullscreen mode */
+.pk-agent:not(.is-fullscreen) .pk-trigger {
+    pointer-events: auto;
 }
 
 .pk-agent.is-fullscreen .pk-trigger {
@@ -3057,10 +3064,16 @@ html.intro-skip #apex-preloader {
     position: absolute;
     right: 2.2rem;
     bottom: 2.2rem;
-    z-index: 12;
+    z-index: 60;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    pointer-events: auto;
+}
+
+.tour-pill-wrap button {
+    position: relative;
+    z-index: 61;
     pointer-events: auto;
 }
 
@@ -7722,13 +7735,13 @@ body.locked { overflow: hidden !important; }
    PK CAPSULE ZERO BLEED-THROUGH, AUTO-COMPACT & FOOTER CLEARANCE
    ============================================================ */
 .pk-agent {
-    z-index: 120;
+    z-index: 10050;
 }
 
 .pk-trigger,
 .vf-trigger {
     background: rgba(10, 11, 16, 0.96) !important;
-    z-index: 120;
+    z-index: 10050;
 }
 
 [data-theme='light'] .pk-trigger,
